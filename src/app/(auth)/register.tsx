@@ -12,8 +12,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
   Check,
+  CheckCircle2,
   Dumbbell,
+  FileText,
   ShieldCheck,
+  Upload,
   UserCheck,
 } from 'lucide-react-native';
 import { HudBadge } from '@/components/ui/HudBadge';
@@ -23,9 +26,8 @@ import { HudInput } from '@/components/ui/HudInput';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { TelemetryProgress } from '@/components/ui/TelemetryProgress';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { useSession, type UserRole } from '@/context/SessionContext';
 import { useThemeColors } from '@/theme/useThemeColors';
-
-type UserRole = 'athlete' | 'trainer';
 
 const MODALITIES = [
   { id: 'academia', label: 'ACADEMIA' },
@@ -36,20 +38,25 @@ const MODALITIES = [
 
 export default function RegisterScreen() {
   const { colors } = useThemeColors();
+  const { setSessionUser } = useSession();
   const [step, setStep] = useState<1 | 2>(1);
 
+  // Step 1
   const [role, setRole] = useState<UserRole>('athlete');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  // Step 2
   const [weightKg, setWeightKg] = useState('78');
   const [heightCm, setHeightCm] = useState('178');
   const [selectedModalities, setSelectedModalities] = useState<string[]>([
     'academia',
     'hyrox',
   ]);
+  const [crefNumber, setCrefNumber] = useState('');
+  const [documentName, setDocumentName] = useState<string | null>(null);
   const [lgpdAccepted, setLgpdAccepted] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -72,7 +79,32 @@ export default function RegisterScreen() {
     setStep(2);
   };
 
+  const handleMockDocumentUpload = () => {
+    setErrorMsg(null);
+    setDocumentName(
+      documentName ? null : `CREF_${(name.trim() || 'Personal').replace(/\s+/g, '_')}.pdf`,
+    );
+  };
+
   const handleComplete = () => {
+    setErrorMsg(null);
+
+    if (role === 'trainer' && (!crefNumber.trim() || !documentName)) {
+      setErrorMsg(
+        'Para conta Personal, informe seu registro CREF e anexe o documento comprobatório da formação.',
+      );
+      return;
+    }
+
+    setSessionUser({
+      name: name.trim() || (role === 'trainer' ? 'Coach Rafael' : 'Lucas Andrade'),
+      email: email.trim() || 'usuario@orion.fit',
+      role,
+      trainerStatus: role === 'trainer' ? 'pending' : 'none',
+      crefNumber: role === 'trainer' ? crefNumber.trim() : undefined,
+      documentName: role === 'trainer' ? (documentName ?? undefined) : undefined,
+    });
+
     router.replace('/(tabs)');
   };
 
@@ -93,6 +125,7 @@ export default function RegisterScreen() {
               <View className="flex-row items-center justify-between">
                 <Pressable
                   onPress={() => {
+                    setErrorMsg(null);
                     if (step === 2) {
                       setStep(1);
                     } else {
@@ -118,7 +151,9 @@ export default function RegisterScreen() {
                 subtitle={
                   step === 1
                     ? 'Defina seu tipo de conta (Atleta ou Personal) e credenciais.'
-                    : 'Calibre biometria, modalidades e aceite a proteção de dados (LGPD).'
+                    : role === 'trainer'
+                      ? 'Envie seu documento de formação (CREF) e calibre seu perfil.'
+                      : 'Calibre biometria, modalidades e aceite a proteção de dados (LGPD).'
                 }
                 showLogo
                 logoCode="N05"
@@ -159,14 +194,16 @@ export default function RegisterScreen() {
                 leftLabel={
                   step === 1
                     ? 'ETAPA 01/02 // PERFIL & CREDENCIAIS'
-                    : 'ETAPA 02/02 // BIOMETRIA & LGPD'
+                    : role === 'trainer'
+                      ? 'ETAPA 02/02 // CREF, BIOMETRIA & LGPD'
+                      : 'ETAPA 02/02 // BIOMETRIA & LGPD'
                 }
                 rightLabel={step === 1 ? '50%' : '100%'}
               />
 
               {step === 1 ? (
                 <>
-                  {/* Role Selector: Athlete (Signal) vs Personal (Solid Sage) */}
+                  {/* Role Selector */}
                   <View className="gap-2">
                     <Text className="font-mono-bold text-[10px] tracking-[1.4px] text-ink-secondary uppercase">
                       TIPO DE CONTA
@@ -243,7 +280,7 @@ export default function RegisterScreen() {
                                 role === 'trainer' ? 'text-[#C8D8CC]' : 'text-sage'
                               }`}
                             >
-                              5 ALUNOS FREE
+                              REQUER CREF
                             </Text>
                           </View>
                         </View>
@@ -259,7 +296,7 @@ export default function RegisterScreen() {
                             role === 'trainer' ? 'text-ink-on-fill/85' : 'text-ink-secondary'
                           }`}
                         >
-                          Envie treinos para alunos, gerencie turmas e treine também.
+                          Envie treinos para alunos após comprovar formação em Ed. Física.
                         </Text>
                       </Pressable>
                     </View>
@@ -332,8 +369,12 @@ export default function RegisterScreen() {
                   </HudCard>
 
                   <HudButton
-                    label="AVANÇAR PARA BIOMETRIA"
-                    sublabel="Peso, altura, modalidades e consentimento LGPD"
+                    label={role === 'trainer' ? 'AVANÇAR PARA CREF & BIOMETRIA' : 'AVANÇAR PARA BIOMETRIA'}
+                    sublabel={
+                      role === 'trainer'
+                        ? 'Comprovante de formação + dados corporais + LGPD'
+                        : 'Peso, altura, modalidades e consentimento LGPD'
+                    }
                     rightCode="02 →"
                     variant={role === 'trainer' ? 'sage' : 'primary'}
                     onPress={handleNextStep}
@@ -341,6 +382,84 @@ export default function RegisterScreen() {
                 </>
               ) : (
                 <>
+                  {/* Trainer CREF & Document Verification Panel */}
+                  {role === 'trainer' && (
+                    <HudCard
+                      variant="carbon"
+                      label="Verificação de Formação"
+                      code="CREF.DOC"
+                      showStripes
+                      accent="signal"
+                      rightSlot={<HudBadge label="OBRIGATÓRIO" tone="solid-signal" />}
+                    >
+                      <View className="gap-3.5">
+                        <Text className="font-sans text-[12px] leading-[18px] text-ink-muted">
+                          Para liberar o <Text className="text-ink font-sans-medium">Painel Personal</Text>,
+                          envie seu registro CREF ou diploma de Educação Física. Enquanto estiver em
+                          análise, você já pode treinar normalmente no modo Atleta.
+                        </Text>
+
+                        <HudInput
+                          label="Número do CREF"
+                          code="REGISTRO"
+                          value={crefNumber}
+                          onChangeText={(value) => {
+                            setCrefNumber(value);
+                            setErrorMsg(null);
+                          }}
+                          placeholder="Ex: 018492-G/RS"
+                          autoCapitalize="characters"
+                        />
+
+                        <Pressable
+                          onPress={handleMockDocumentUpload}
+                          className={`p-3.5 rounded-xs border flex-row items-center justify-between gap-3 ${
+                            documentName
+                              ? 'bg-sage-fill border-sage-fill-bright'
+                              : 'bg-recessed border-hairline-strong'
+                          }`}
+                        >
+                          <View className="flex-row items-center gap-2.5 flex-1">
+                            {documentName ? (
+                              <CheckCircle2 size={18} color={colors.inkOnFill} />
+                            ) : (
+                              <Upload size={18} color={colors.signal} />
+                            )}
+                            <View className="flex-1">
+                              <Text
+                                className={`font-mono-bold text-[11px] uppercase ${
+                                  documentName ? 'text-ink-on-fill' : 'text-ink'
+                                }`}
+                              >
+                                {documentName ? 'DOCUMENTO ANEXADO' : 'ANEXAR CREF OU DIPLOMA'}
+                              </Text>
+                              <Text
+                                numberOfLines={1}
+                                className={`font-mono text-[10px] mt-0.5 ${
+                                  documentName ? 'text-ink-on-fill/80' : 'text-ink-muted'
+                                }`}
+                              >
+                                {documentName ?? 'PDF, JPG ou PNG · máx. 10 MB'}
+                              </Text>
+                            </View>
+                          </View>
+
+                          <View
+                            className={`px-2 py-1 rounded-[2px] ${
+                              documentName ? 'bg-[#111211]' : 'bg-surface border border-hairline'
+                            }`}
+                          >
+                            <FileText
+                              size={13}
+                              color={documentName ? '#C8D8CC' : colors.inkMuted}
+                            />
+                          </View>
+                        </Pressable>
+                      </View>
+                    </HudCard>
+                  )}
+
+                  {/* Biometrics Panel */}
                   <HudCard
                     variant="sage-soft"
                     label="Parâmetros Biométricos"
@@ -444,22 +563,32 @@ export default function RegisterScreen() {
                           lgpdAccepted ? 'text-ink-on-fill/85' : 'text-ink-secondary'
                         }`}
                       >
-                        Autorizo o armazenamento de peso, altura e métricas de treino para
-                        acompanhamento pessoal e, quando eu me vincular, compartilhamento com
-                        meu Personal Trainer.
+                        Autorizo o armazenamento de peso, altura, métricas de treino e, no caso
+                        de Personal, validação confidencial do meu documento de formação.
                       </Text>
                     </View>
                   </Pressable>
+
+                  {errorMsg && (
+                    <View className="bg-signal-soft border border-danger/70 rounded-xs px-3 py-2.5">
+                      <Text className="font-mono text-[11px] text-danger">
+                        [ERRO] {errorMsg}
+                      </Text>
+                    </View>
+                  )}
 
                   <View className="flex-row gap-2.5">
                     <HudButton
                       label="VOLTAR"
                       variant="secondary"
-                      onPress={() => setStep(1)}
+                      onPress={() => {
+                        setErrorMsg(null);
+                        setStep(1);
+                      }}
                       className="w-[104px]"
                     />
                     <HudButton
-                      label="CONCLUIR CADASTRO"
+                      label={role === 'trainer' ? 'ENVIAR PARA ANÁLISE' : 'CONCLUIR CADASTRO'}
                       rightCode="→ GO"
                       variant="primary"
                       disabled={!lgpdAccepted}
