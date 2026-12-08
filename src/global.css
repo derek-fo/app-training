@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  --font-display: 'SpaceGrotesk_700Bold';
+  --font-display-semi: 'SpaceGrotesk_600SemiBold';
+  --font-sans: 'SpaceGrotesk_400Regular';
+  --font-sans-medium: 'SpaceGrotesk_500Medium';
+  --font-mono: 'JetBrainsMono_400Regular';
+  --font-mono-medium: 'JetBrainsMono_500Medium';
+  --font-mono-bold: 'JetBrainsMono_700Bold';
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-canvas: #E2ECE4;
+      --color-surface: #F5FAF6;
+      --color-elevated: #FFFFFF;
+      --color-recessed: #D4E4D7;
+      --color-panel-dark: #111312;
+      --color-hairline: #B2C7B7;
+      --color-hairline-strong: #7F9B86;
+
+      --color-signal: #EC5A28;
+      --color-signal-bright: #F3784C;
+      --color-signal-text: #C43D12;
+      --color-signal-soft: #F9DDD3;
+
+      --color-sage-fill: #C2DBC7;
+      --color-sage-fill-bright: #A9CCA9;
+      --color-sage-surface: #D5E7D9;
+      --color-sage: #2C6348;
+
+      --color-ink: #111412;
+      --color-ink-secondary: #26332B;
+      --color-ink-muted: #4C6053;
+      --color-ink-subtle: #6B7F72;
+      --color-ink-inverse: #DCE8DF;
+      --color-ink-on-fill: #111211;
+
+      --color-success: #217346;
+      --color-danger: #C92A2A;
+    }
+
+    @variant dark {
+      --color-canvas: #161917;
+      --color-surface: #1F2320;
+      --color-elevated: #262B28;
+      --color-recessed: #111312;
+      --color-panel-dark: #111312;
+      --color-hairline: #333A36;
+      --color-hairline-strong: #4A544F;
+
+      --color-signal: #EC6333;
+      --color-signal-bright: #F3784C;
+      --color-signal-text: #F3784C;
+      --color-signal-soft: #36221A;
+
+      --color-sage-fill: #C8D8CC;
+      --color-sage-fill-bright: #DCE8DF;
+      --color-sage-surface: #212C25;
+      --color-sage: #8FBF9F;
+
+      --color-ink: #DCE8DF;
+      --color-ink-secondary: #C8D8CC;
+      --color-ink-muted: #85968A;
+      --color-ink-subtle: #617066;
+      --color-ink-inverse: #111211;
+      --color-ink-on-fill: #111211;
+
+      --color-success: #8FBF9F;
+      --color-danger: #E05244;
+    }
+  }
+}
