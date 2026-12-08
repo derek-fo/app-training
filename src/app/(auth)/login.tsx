@@ -23,21 +23,16 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showRecovery, setShowRecovery] = useState(false);
   const [recoverySent, setRecoverySent] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleLogin = (provider?: 'Google' | 'Apple') => {
+  const handleLogin = (provider?: 'Google' | 'Apple' | 'Demo') => {
     setErrorMsg(null);
     if (!provider && (!email.trim() || !password.trim())) {
       setErrorMsg('Preencha e-mail e senha para continuar.');
       return;
     }
 
-    setStatusMessage(
-      provider
-        ? `Login com ${provider} pronto para integração com Supabase Auth.`
-        : `Credenciais validadas localmente para ${email.trim()}.`,
-    );
+    router.replace('/(tabs)');
   };
 
   return (
@@ -189,15 +184,6 @@ export default function LoginScreen() {
                     <View className="bg-signal-soft border border-danger/70 rounded-xs px-3 py-2.5">
                       <Text className="font-mono text-[11px] text-danger">
                         [ERRO] {errorMsg}
-                      </Text>
-                    </View>
-                  )}
-
-                  {statusMessage && (
-                    <View className="bg-sage-fill border border-sage-fill-bright rounded-xs px-3 py-2.5 flex-row items-center gap-2">
-                      <CheckCircle2 size={15} color={colors.inkOnFill} />
-                      <Text className="font-mono text-[11px] text-ink-on-fill flex-1">
-                        {statusMessage}
                       </Text>
                     </View>
                   )}

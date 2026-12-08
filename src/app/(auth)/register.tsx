@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
   Dumbbell,
   ShieldCheck,
   UserCheck,
@@ -53,7 +52,6 @@ export default function RegisterScreen() {
   ]);
   const [lgpdAccepted, setLgpdAccepted] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [completedMsg, setCompletedMsg] = useState<string | null>(null);
 
   const toggleModality = (id: string) => {
     setSelectedModalities((prev) =>
@@ -75,10 +73,7 @@ export default function RegisterScreen() {
   };
 
   const handleComplete = () => {
-    const roleLabel = role === 'trainer' ? 'Personal Trainer' : 'Atleta';
-    setCompletedMsg(
-      `Perfil ${roleLabel} de ${name.trim()} pronto para persistir no Supabase Auth.`,
-    );
+    router.replace('/(tabs)');
   };
 
   return (
@@ -98,7 +93,6 @@ export default function RegisterScreen() {
               <View className="flex-row items-center justify-between">
                 <Pressable
                   onPress={() => {
-                    setCompletedMsg(null);
                     if (step === 2) {
                       setStep(1);
                     } else {
@@ -457,28 +451,16 @@ export default function RegisterScreen() {
                     </View>
                   </Pressable>
 
-                  {completedMsg && (
-                    <View className="bg-sage-fill border border-sage-fill-bright rounded-xs px-3.5 py-3 flex-row items-center gap-2.5">
-                      <CheckCircle2 size={16} color={colors.inkOnFill} />
-                      <Text className="font-mono text-[11px] text-ink-on-fill flex-1">
-                        {completedMsg}
-                      </Text>
-                    </View>
-                  )}
-
                   <View className="flex-row gap-2.5">
                     <HudButton
                       label="VOLTAR"
                       variant="secondary"
-                      onPress={() => {
-                        setCompletedMsg(null);
-                        setStep(1);
-                      }}
+                      onPress={() => setStep(1)}
                       className="w-[104px]"
                     />
                     <HudButton
                       label="CONCLUIR CADASTRO"
-                      rightCode="→ OK"
+                      rightCode="→ GO"
                       variant="primary"
                       disabled={!lgpdAccepted}
                       className="flex-1"
