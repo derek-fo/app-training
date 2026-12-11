@@ -14,8 +14,11 @@ export interface SessionUser {
 
 interface SessionContextValue {
   user: SessionUser;
+  isAuthenticated: boolean;
   canAccessTrainerPanel: boolean;
   isTrainerPending: boolean;
+  signIn: (nextUser?: Partial<SessionUser>) => void;
+  signOut: () => void;
   setSessionUser: (next: SessionUser) => void;
   setDemoPreset: (preset: 'athlete' | 'trainer-pending' | 'trainer-approved') => void;
 }
@@ -31,6 +34,23 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser>(DEFAULT_USER);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const signIn = (nextUser?: Partial<SessionUser>) => {
+    if (nextUser) {
+      setUser((prev) => ({ ...prev, ...nextUser }));
+    }
+    setIsAuthenticated(true);
+  };
+
+  const signOut = () => {
+    setIsAuthenticated(false);
+  };
+
+  const setSessionUser = (next: SessionUser) => {
+    setUser(next);
+    setIsAuthenticated(true);
+  };
 
   const setDemoPreset = (preset: 'athlete' | 'trainer-pending' | 'trainer-approved') => {
     if (preset === 'athlete') {
@@ -68,12 +88,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionContextValue>(
     () => ({
       user,
+      isAuthenticated,
       canAccessTrainerPanel: user.role === 'trainer' && user.trainerStatus === 'approved',
       isTrainerPending: user.role === 'trainer' && user.trainerStatus === 'pending',
-      setSessionUser: setUser,
+      signIn,
+      signOut,
+      setSessionUser,
       setDemoPreset,
     }),
-    [user],
+    [user, isAuthenticated],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

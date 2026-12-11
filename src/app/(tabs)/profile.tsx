@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeScreen } from '@/components/ui/SafeScreen';
 import { ShieldCheck } from 'lucide-react-native';
 import { HudBadge } from '@/components/ui/HudBadge';
 import { HudButton } from '@/components/ui/HudButton';
@@ -13,7 +12,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 export default function ProfilePlaceholderScreen() {
   const { colors } = useThemeColors();
-  const { user, canAccessTrainerPanel, isTrainerPending, setDemoPreset } = useSession();
+  const { user, canAccessTrainerPanel, isTrainerPending, setDemoPreset, signOut } = useSession();
 
   const activePreset =
     user.role === 'athlete'
@@ -23,7 +22,7 @@ export default function ProfilePlaceholderScreen() {
         : 'trainer-approved';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeScreen edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 28 }}>
         <View className="flex-1 px-5 pt-4 gap-4 max-w-[560px] w-full self-center">
           <SectionHeader
@@ -130,12 +129,12 @@ export default function ProfilePlaceholderScreen() {
                 label="SAIR PARA SPLASH / AUTH"
                 rightCode="LOGOUT"
                 variant="secondary"
-                onPress={() => router.replace('/')}
+                onPress={signOut}
               />
             </View>
           </HudCard>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

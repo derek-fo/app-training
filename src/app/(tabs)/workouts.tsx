@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeScreen } from '@/components/ui/SafeScreen';
 import {
   CheckCircle2,
   Clock,
@@ -121,7 +121,7 @@ export default function WorkoutsScreen() {
   const isTrainerTemplatesMode = roleView === 'trainer' && trainerTab === 'templates';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeScreen edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 28 }}
@@ -607,6 +607,6 @@ export default function WorkoutsScreen() {
         preselectedTemplateId={assignModalState.templateId}
         onAssign={handleAssignWorkout}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

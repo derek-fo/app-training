@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeScreen } from '@/components/ui/SafeScreen';
 import { Plus, Sparkles, TrendingUp } from 'lucide-react-native';
 import { HeroWorkoutCard } from '@/components/home/HeroWorkoutCard';
 import { WeekTimelineStrip } from '@/components/home/WeekTimelineStrip';
@@ -68,7 +68,7 @@ export default function HomeScreen() {
   const visibleSchedule = scheduleTab === 'upcoming' ? upcomingWorkouts : pastWorkouts;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeScreen edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 28 }}
@@ -286,6 +286,6 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

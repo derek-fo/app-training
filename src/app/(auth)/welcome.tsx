@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeScreen } from '@/components/ui/SafeScreen';
 import { ShieldCheck } from 'lucide-react-native';
 import { HudButton } from '@/components/ui/HudButton';
 import { HudCard } from '@/components/ui/HudCard';
@@ -12,11 +12,11 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { APP_CONFIG } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useThemeColors';
 
-export default function SplashScreen() {
+export default function WelcomeSplashScreen() {
   const { colors } = useThemeColors();
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeScreen>
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
@@ -90,9 +90,9 @@ export default function SplashScreen() {
             <View className="bg-surface border border-hairline rounded-xs p-3.5">
               <TelemetryProgress
                 total={5}
-                completed={1}
-                activeIndex={1}
-                leftLabel="FASE 01 // AUTENTICAÇÃO & DESIGN SYSTEM"
+                completed={2}
+                activeIndex={2}
+                leftLabel="FASE 02 // HOME, TREINOS & PERMISSÕES"
                 rightLabel="DARK + LIGHT"
               />
             </View>
@@ -113,7 +113,9 @@ export default function SplashScreen() {
               sublabel="Atleta (4 treinos grátis) ou Personal (5 alunos)"
               rightCode="FREE"
               variant="sage"
-              onPress={() => router.push('/(auth)/register')}
+              onPress={() =>
+                router.push({ pathname: '/(auth)/login', params: { mode: 'register' } })
+              }
             />
 
             <View className="flex-row items-center justify-center gap-1.5 pt-1">
@@ -125,6 +127,6 @@ export default function SplashScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
