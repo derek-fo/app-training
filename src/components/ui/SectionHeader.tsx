@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { BrandMark } from '@/components/ui/BrandMark';
 
 interface SectionHeaderProps {
-  overline: string;
+  overline?: string;
   rightMeta?: string;
   rightSlot?: ReactNode;
   title?: string;
@@ -24,29 +24,36 @@ export function SectionHeader({
   showLogo = false,
   logoCode = 'N05',
 }: SectionHeaderProps) {
+  const showTopBar = Boolean(overline || rightMeta || rightSlot);
+
   return (
     <View className="gap-3.5">
-      {/* Top micro metadata rule with luminous sage dot */}
-      <View className="flex-row items-center justify-between pb-2.5 border-b border-hairline-strong/60">
-        <View className="flex-row items-center gap-2 flex-1 pr-2">
-          <View className="w-2 h-2 rounded-full bg-sage-fill border border-sage" />
-          <Text
-            numberOfLines={1}
-            className="font-mono-medium text-[10px] uppercase tracking-[1.7px] text-ink-secondary"
-          >
-            {overline}
-          </Text>
-        </View>
+      {showTopBar && (
+        <View className="flex-row items-center justify-between pb-2.5 border-b border-hairline-strong/60">
+          <View className="flex-row items-center gap-2 flex-1 pr-2">
+            {overline && (
+              <>
+                <View className="w-2 h-2 rounded-full bg-sage-fill border border-sage" />
+                <Text
+                  numberOfLines={1}
+                  className="font-mono-medium text-[10px] uppercase tracking-[1.7px] text-ink-secondary"
+                >
+                  {overline}
+                </Text>
+              </>
+            )}
+          </View>
 
-        <View className="flex-row items-center gap-2.5">
-          {rightMeta && (
-            <Text className="font-mono text-[10px] uppercase tracking-[1.4px] text-ink-muted">
-              {rightMeta}
-            </Text>
-          )}
-          {rightSlot}
+          <View className="flex-row items-center gap-2.5">
+            {rightMeta && (
+              <Text className="font-mono text-[10px] uppercase tracking-[1.4px] text-ink-muted">
+                {rightMeta}
+              </Text>
+            )}
+            {rightSlot}
+          </View>
         </View>
-      </View>
+      )}
 
       {title && (
         <View className="flex-row items-start justify-between gap-3">
