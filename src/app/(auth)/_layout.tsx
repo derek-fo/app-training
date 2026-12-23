@@ -1,24 +1,30 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import { useThemeColors } from '@/theme/useThemeColors';
+import { useSession } from '@/context/SessionContext';
+import { COLORS } from '@/theme/tokens';
 
 export const unstable_settings = {
-  anchor: 'welcome',
+  anchor: 'login',
 };
 
 export default function AuthLayout() {
-  const { colors } = useThemeColors();
+  const { hasAccount } = useSession();
 
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.canvas },
+        contentStyle: { backgroundColor: COLORS.bg },
         animation: 'slide_from_right',
       }}
     >
-      <Stack.Screen name="welcome" />
       <Stack.Screen name="login" />
+      <Stack.Protected guard={!hasAccount}>
+        <Stack.Screen name="register" />
+      </Stack.Protected>
+      <Stack.Protected guard={hasAccount}>
+        <Stack.Screen name="forgot-password" />
+      </Stack.Protected>
     </Stack>
   );
 }

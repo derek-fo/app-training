@@ -1,102 +1,115 @@
-import React, { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
-
-export type UserRole = 'athlete' | 'trainer';
-export type TrainerVerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
-
-export interface SessionUser {
-  name: string;
-  email: string;
-  role: UserRole;
-  trainerStatus: TrainerVerificationStatus;
-  crefNumber?: string;
-  documentName?: string;
-}
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { initializeDatabase } from '@/db/client';
+import { authService, type AuthUser } from '@/features/auth/authService';
 
 interface SessionContextValue {
-  user: SessionUser;
+  user: AuthUser | null;
   isAuthenticated: boolean;
-  canAccessTrainerPanel: boolean;
-  isTrainerPending: boolean;
-  signIn: (nextUser?: Partial<SessionUser>) => void;
-  signOut: () => void;
-  setSessionUser: (next: SessionUser) => void;
-  setDemoPreset: (preset: 'athlete' | 'trainer-pending' | 'trainer-approved') => void;
+  hasAccount: boolean;
+  isHydrating: boolean;
+  initError: string | null;
+  login: (input: {
+    email: string;
+    password: string;
+  }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+  }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  resetPassword: (input: {
+    newPassword: string;
+  }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  signOut: () => Promise<void>;
 }
-
-const DEFAULT_USER: SessionUser = {
-  name: 'Lucas Andrade',
-  email: 'lucas.atleta@orion.fit',
-  role: 'athlete',
-  trainerStatus: 'none',
-};
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<SessionUser>(DEFAULT_USER);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [hasAccount, setHasAccount] = useState(false);
+  const [isHydrating, setIsHydrating] = useState(true);
+  const [initError, setInitError] = useState<string | null>(null);
 
-  const signIn = (nextUser?: Partial<SessionUser>) => {
-    if (nextUser) {
-      setUser((prev) => ({ ...prev, ...nextUser }));
-    }
-    setIsAuthenticated(true);
-  };
+  useEffect(() => {
+    let active = true;
 
-  const signOut = () => {
-    setIsAuthenticated(false);
-  };
+    (async () => {
+      try {
+        await initializeDatabase();
+        const restored = await authService.restoreState();
+        if (!active) return;
+        setUser(restored.user);
+        setHasAccount(restored.hasAccount);
+      } catch (error: unknown) {
+        if (!active) return;
+        setInitError(
+          error instanceof Error
+            ? error.message
+            : 'Erro ao inicializar o banco de dados local.',
+        );
+      } finally {
+        if (active) setIsHydrating(false);
+      }
+    })();
 
-  const setSessionUser = (next: SessionUser) => {
-    setUser(next);
-    setIsAuthenticated(true);
-  };
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const setDemoPreset = (preset: 'athlete' | 'trainer-pending' | 'trainer-approved') => {
-    if (preset === 'athlete') {
-      setUser({
-        name: 'Lucas Andrade',
-        email: 'lucas.atleta@orion.fit',
-        role: 'athlete',
-        trainerStatus: 'none',
-      });
-      return;
-    }
+  const login = useCallback(
+    async (input: { email: string; password: string }) => {
+      const result = await authService.login(input);
+      if (!result.ok) return result;
+      setUser(result.user);
+      setHasAccount(true);
+      return { ok: true as const };
+    },
+    [],
+  );
 
-    if (preset === 'trainer-pending') {
-      setUser({
-        name: 'Coach Rafael',
-        email: 'rafael.personal@orion.fit',
-        role: 'trainer',
-        trainerStatus: 'pending',
-        crefNumber: '018492-G/RS',
-        documentName: 'CREF_Rafael_2026.pdf',
-      });
-      return;
-    }
+  const register = useCallback(
+    async (input: { name: string; email: string; password: string }) => {
+      const result = await authService.register(input);
+      if (!result.ok) return result;
+      setUser(result.user);
+      setHasAccount(true);
+      return { ok: true as const };
+    },
+    [],
+  );
 
-    setUser({
-      name: 'Coach Rafael',
-      email: 'rafael.personal@orion.fit',
-      role: 'trainer',
-      trainerStatus: 'approved',
-      crefNumber: '018492-G/RS',
-      documentName: 'CREF_Rafael_2026.pdf',
-    });
-  };
+  const resetPassword = useCallback(async (input: { newPassword: string }) => {
+    return authService.resetPassword(input);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await authService.logout();
+    setUser(null);
+  }, []);
 
   const value = useMemo<SessionContextValue>(
     () => ({
       user,
-      isAuthenticated,
-      canAccessTrainerPanel: user.role === 'trainer' && user.trainerStatus === 'approved',
-      isTrainerPending: user.role === 'trainer' && user.trainerStatus === 'pending',
-      signIn,
+      isAuthenticated: user !== null,
+      hasAccount,
+      isHydrating,
+      initError,
+      login,
+      register,
+      resetPassword,
       signOut,
-      setSessionUser,
-      setDemoPreset,
     }),
-    [user, isAuthenticated],
+    [user, hasAccount, isHydrating, initError, login, register, resetPassword, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

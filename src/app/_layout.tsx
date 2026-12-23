@@ -1,11 +1,16 @@
 import '../global.css';
 
-import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import React, { useEffect } from 'react';
+import { Image, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
+import {
+  ChakraPetch_600SemiBold,
+  ChakraPetch_700Bold,
+} from '@expo-google-fonts/chakra-petch';
 import {
   SpaceGrotesk_400Regular,
   SpaceGrotesk_500Medium,
@@ -17,45 +22,86 @@ import {
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
-import { Uniwind } from 'uniwind';
 import { SessionProvider, useSession } from '@/context/SessionContext';
-import { useThemeColors } from '@/theme/useThemeColors';
+import { COLORS } from '@/theme/tokens';
 
-function AuthGate() {
-  const { isAuthenticated } = useSession();
-  const { colors } = useThemeColors();
-  const segments = useSegments();
-  const router = useRouter();
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function SplashFallback() {
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: COLORS.bg,
+      }}
+    >
+      <Image
+        source={require('../../assets/splash-icon.png')}
+        style={{ width: 160, height: 160 }}
+        resizeMode="contain"
+        accessibilityLabel="Carregando"
+      />
+    </View>
+  );
+}
+
+function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
+  const { isAuthenticated, isHydrating, initError } = useSession();
+  const ready = fontsReady && !isHydrating;
 
   useEffect(() => {
-    const inAuthGroup = segments[0] === '(auth)';
-
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/welcome');
-    } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(tabs)');
+    if (ready) {
+      SplashScreen.hideAsync().catch(() => {});
     }
-  }, [isAuthenticated, segments, router]);
+  }, [ready]);
+
+  if (initError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: COLORS.bg,
+          padding: 24,
+        }}
+      >
+        <Text style={{ color: COLORS.error, fontSize: 16, textAlign: 'center' }}>
+          {initError}
+        </Text>
+      </View>
+    );
+  }
+
+  if (!ready) {
+    return <SplashFallback />;
+  }
 
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.canvas },
-        animation: 'fade_from_bottom',
+        contentStyle: { backgroundColor: COLORS.bg },
+        animation: 'fade',
       }}
     >
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
+      <Stack.Protected guard={isAuthenticated}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!isAuthenticated}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
     </Stack>
   );
 }
 
 export default function RootLayout() {
-  const initializedTheme = useRef(false);
-  const { isDark, colors } = useThemeColors();
-
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
+    ChakraPetch_600SemiBold,
+    ChakraPetch_700Bold,
     SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
     SpaceGrotesk_600SemiBold,
@@ -65,33 +111,13 @@ export default function RootLayout() {
     JetBrainsMono_700Bold,
   });
 
-  useEffect(() => {
-    if (!initializedTheme.current) {
-      initializedTheme.current = true;
-      Uniwind.setTheme('dark');
-    }
-  }, []);
-
-  if (!fontsLoaded) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.canvas,
-        }}
-      >
-        <ActivityIndicator size="large" color={colors.signal} />
-      </View>
-    );
-  }
+  const fontsReady = fontsLoaded || Boolean(fontError);
 
   return (
     <SafeAreaProvider>
       <SessionProvider>
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-        <AuthGate />
+        <StatusBar style="light" />
+        <RootNavigator fontsReady={fontsReady} />
       </SessionProvider>
     </SafeAreaProvider>
   );
