@@ -4,28 +4,22 @@ import {
   type Edge,
 } from 'react-native-safe-area-context';
 import { withUniwind } from 'uniwind';
-import { useThemeColors } from '@/theme/useThemeColors';
+import { COLORS } from '@/theme/tokens';
 
 const StyledSafeAreaView = withUniwind(RNSafeAreaView);
 
-interface SafeScreenProps {
+interface ScreenProps {
   children: ReactNode;
   edges?: Edge[];
   className?: string;
 }
 
-export function SafeScreen({
-  children,
-  edges,
-  className = '',
-}: SafeScreenProps) {
-  const { colors } = useThemeColors();
-
+export function Screen({ children, edges, className = '' }: ScreenProps) {
   return (
     <StyledSafeAreaView
       edges={edges}
-      style={{ flex: 1, backgroundColor: colors.canvas }}
-      className={`flex-1 bg-canvas ${className}`}
+      style={{ flex: 1, backgroundColor: COLORS.bg }}
+      className={`flex-1 bg-bg ${className}`}
     >
       {children}
     </StyledSafeAreaView>
