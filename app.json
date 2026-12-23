@@ -1,21 +1,20 @@
 {
   "expo": {
-    "name": "ORION // N5",
+    "name": "Treino",
     "slug": "app-ctm",
-    "scheme": "orion-ctm",
+    "scheme": "app-ctm",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
-    "splash": {
-      "backgroundColor": "#161715"
-    },
+    "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.appctm.treino"
     },
     "android": {
+      "package": "com.appctm.treino",
       "adaptiveIcon": {
-        "backgroundColor": "#161715",
+        "backgroundColor": "#0D0D10",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -29,7 +28,18 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#0D0D10",
+          "imageWidth": 200
+        }
+      ],
+      "expo-status-bar",
+      "expo-secure-store"
     ]
   }
 }
