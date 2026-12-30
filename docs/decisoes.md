@@ -24,6 +24,8 @@ Mais recentes primeiro. As marcas de origem estão no [README](README.md#origem-
 | O visual fica como está por enquanto | O dono não gostou muito, mas prefere focar nas funções | D |
 | Os testes do dono são feitos pelo Expo Go | Não informado | D |
 | Cada conversa tem uma única função: Docs, desenvolvimento e testes | Usar os mesmos arquivos como fonte única | D |
+| Por enquanto, o trabalho segue em esteira: regras, desenvolvimento, testes | Não informado | D |
+| Etapas 1 a 3.5 aprovadas, com o teste de download interrompido das fotos pendente (PT-01 em [etapas.md](etapas.md)) | 10 de 11 testes passaram no celular; o que faltou apagaria os outros projetos do Expo Go | D |
 
 ## 24/12/2026
 
@@ -69,7 +71,7 @@ Entre as anotações da Docs, o código no commit `3fca64c` e as decisões:
 |---|---|---|---|
 | Branch de desenvolvimento | Uma anotação dizia `main` | `feat/recriacao-app` | Vale a `feat/recriacao-app` |
 | Etapas 3 e 3.5 | Anotadas como sem commit | Commitadas em 30/12 | Vale o código |
-| Senha, grupo inicial e busca | Decisões de 30/12 | Comportamento anterior | Corrigido no commit `f7c8838`; falta testar (CR-01 a CR-03 em [etapas.md](etapas.md)) |
+| Senha, grupo inicial e busca | Decisões de 30/12 | Comportamento anterior | Corrigido no commit `f7c8838` e testado na web (CR-01 a CR-03 em [etapas.md](etapas.md)) |
 | Início sem rotina | Botão "Criar meu primeiro treino" (RN-48) | Botão "ABRIR TREINOS" | Etapa 6 |
-| Faixa da semana | Semana atual (RN-50) | Não virava com o app aberto | Corrigido depois, no commit `643e4b8`; falta testar (E6-08) |
-| Treino nunca feito | Só sessão finalizada conta (RN-67) | Estar no ciclo ou ter sessão descartada também conta como uso | Ajustar na etapa 4 |
+| Faixa da semana | Semana atual (RN-50) | Não virava com o app aberto | Corrigido depois, no commit `643e4b8`; confirmar na etapa 6 (E6-08) |
+| Treino nunca feito | Só sessão finalizada conta (RN-67) | Estar no ciclo ou ter sessão descartada também conta como uso | Ajustar na etapa 4, em desenvolvimento |

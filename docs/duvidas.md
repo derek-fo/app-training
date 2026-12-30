@@ -54,7 +54,7 @@ Só o dono decide. As sugestões são da Docs (**S**) e não valem como regra at
 ## Antes de usar de verdade ou publicar
 
 - **DA-29** O backup automático do Android deve continuar ligado? O projeto não define nada, e [o padrão é ligado](https://docs.expo.dev/versions/v58.0.0/config/app/#allowbackup): os dados do app instalado podem ir para o Google Drive do usuário. Isso convive com a RN-01?
-- **DA-30** Quando passar do Expo Go para o app instalado? Os treinos registrados no Expo Go não devem passar sozinhos para ele (inferido, não testado). *Sugestão: não registrar treinos importantes antes do backup da etapa 8, ou instalar o app antes disso.*
+- **DA-30** Quando passar do Expo Go para o app instalado? Os treinos registrados no Expo Go não devem passar sozinhos para ele (inferido, não testado). *Sugestão: não registrar treinos importantes antes do backup da etapa 8, ou instalar o app antes disso.* O teste PT-01, em [etapas.md](etapas.md), também espera o app instalado.
 - **DA-31** Quais fotos vão substituir as atuais? Elas não têm licença livre confirmada e precisam ser trocadas antes de publicar o app ou prints.
 - **DA-32** Qual será o nome definitivo do app?
 

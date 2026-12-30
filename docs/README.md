@@ -2,7 +2,7 @@
 
 Fonte única das regras, do plano e das decisões. Se o código ou uma conversa disser algo diferente, vale o que está aqui até o dono mudar.
 
-Base: commit `3fca64c` da branch `feat/recriacao-app`, em 30/12/2026.
+Base das regras: commit `3fca64c` da branch `feat/recriacao-app`. A situação das etapas vai até o commit `5a6ad48`, em 30/12/2026.
 
 ## O que ler
 
@@ -17,6 +17,8 @@ Base: commit `3fca64c` da branch `feat/recriacao-app`, em 30/12/2026.
 **Testes:** use os critérios da etapa e cite o número da regra ou do critério ao relatar um erro.
 
 ## Função de cada conversa
+
+Por enquanto, o trabalho segue em esteira: **regras → desenvolvimento → testes**.
 
 | Conversa | Faz | Não faz |
 |---|---|---|

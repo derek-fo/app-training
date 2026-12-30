@@ -1,28 +1,36 @@
 # Plano das 8 etapas
 
-Cada etapa é testada pelo dono no celular antes da próxima. Situação em 30/12/2026, com base no commit `3fca64c`.
+Cada etapa é testada pelo dono no celular antes da próxima. Situação em 30/12/2026, até o commit `5a6ad48`.
 
 | Etapa | Objetivo | Situação |
 |---|---|---|
-| 1 | Limpeza, visual e banco local | No código, em correção |
-| 2 | Splash, login e cadastro | No código, em correção |
-| 3 | Catálogo de exercícios | No código, em correção |
-| 3.5 | Revisão visual | No código, em correção. Visual mantido por enquanto |
-| **4** | **Criar e organizar treinos** | **Próxima, não começou.** Regras prontas para o desenvolvimento, sem dúvida que trave |
+| 1 | Limpeza, visual e banco local | Aprovada pelo dono |
+| 2 | Splash, login e cadastro | Aprovada pelo dono |
+| 3 | Catálogo de exercícios | Aprovada pelo dono, com um teste pendente (PT-01) |
+| 3.5 | Revisão visual | Aprovada pelo dono. Visual mantido por enquanto |
+| **4** | **Criar e organizar treinos** | **Em desenvolvimento**, sem dúvida que trave |
 | 5 | Treino em andamento, treino livre e resumo | Não começou |
 | 6 | Início e meta semanal | Não começou |
 | 7 | Histórico e gráficos | Não começou |
 | 8 | Perfil e backup | Não começou |
 
-"No código" não quer dizer aprovado: os critérios abaixo ainda precisam ser confirmados pela conversa Testando e pelo dono.
+**Como as etapas 1 a 3.5 foram aprovadas:** depois das correções, passaram no reteste da conversa Testando, feito na web, e o dono testou no celular, pelo Expo Go: 10 de 11 testes passaram e 1 não foi executado, a PT-01.
 
 **Valem para todas as etapas:** lint e typecheck passam, os dados anteriores são preservados ao atualizar, o teclado não cobre campos, nenhuma foto de exercício entra no git e nada da etapa seguinte é antecipado.
 
+## Pendências de teste
+
+| Nº | O que falta testar | Por que não foi feito | Quando |
+|---|---|---|---|
+| PT-01 | Download das fotos interrompido com rede ruim (RN-20): nenhuma foto pode ficar quebrada, e as que faltam devem baixar depois | Exigia limpar os dados do Expo Go, o que apagaria os outros projetos dele | Quando houver app instalado, que tem dados próprios (DA-30) |
+
+A correção da PT-01 está no código, mas só foi conferida por leitura. O reteste na web não cobre esse ponto, porque na web o app não baixa as fotos para o aparelho (**C**).
+
 ## Correções antes da etapa 4
 
-Diferenças entre o commit base e as decisões. A branch está recebendo correções, então confira o código atual antes de relatar como erro. As três entraram no commit `f7c8838` e falta testar.
+Diferenças entre o commit `3fca64c` e as decisões. **As três foram corrigidas no commit `f7c8838` e testadas na web.**
 
-| Nº | No commit base | Deve ficar | Regra |
+| Nº | Antes | Correção | Regra |
 |---|---|---|---|
 | CR-01 | "Esqueci a senha" não mostra o e-mail da conta | Mostrar o e-mail | RN-06 |
 | CR-02 | Novo exercício abre com Peito marcado | Nenhum grupo marcado, com erro ao salvar sem escolher | RN-13 |
@@ -86,7 +94,7 @@ O dono não gostou muito do resultado, mas decidiu manter. Gosto visual não é 
 
 **Objetivo:** o dono consegue montar as próprias rotinas do zero e colocá-las na ordem que quiser.
 
-**Situação:** regras prontas para o desenvolvimento em 30/12/2026. Só a DA-40 está aberta, e não trava.
+**Situação:** em desenvolvimento em 30/12/2026. Só a DA-40 está aberta, e não trava.
 
 **Entra:** RN-21 a RN-28 e RN-61 a RN-79, com a lista de exercícios da etapa 3 em modo de seleção.
 **Não entra:** iniciar treino (etapa 5), próximo treino e Pular (etapa 6). A RN-76 só pode ser testada na etapa 6. O botão Iniciar da RN-26 só aparece na etapa 5.
@@ -212,7 +220,7 @@ Conforme a [documentação do Expo SDK 58](https://docs.expo.dev/versions/v58.0.
 - **E6-05** Com meta 4 e 5 treinos, aparece "5 de 4". Descartado não conta.
 - **E6-06** Treino no domingo às 23h conta na semana que termina naquele domingo.
 - **E6-07** Mudar a meta não altera semanas anteriores.
-- **E6-08** O dia e a semana viram mesmo com o app aberto. A correção entrou depois da base, no commit `643e4b8`, e falta testar (**C**).
+- **E6-08** O dia e a semana viram mesmo com o app aberto. A correção já está no código, no commit `643e4b8` (**C**); confirmar nesta etapa.
 - **E6-09** Em um ciclo A, B, C com A e B feitos, criar D: os próximos são C, depois D, e só então um novo ciclo (RN-76).
 
 **Nota do código base (C):** os totais do Início e da Evolução leem no máximo 500 sessões, então param de crescer nesse número.
