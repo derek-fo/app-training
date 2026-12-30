@@ -169,15 +169,15 @@ export default function ExerciseFormScreen() {
       } else {
         await exerciseRepository.create(payload);
       }
+      // Keep submittingRef/submitting locked while the screen exits to prevent duplicate submits
       handleBack();
     } catch (error: unknown) {
+      submittingRef.current = false;
+      setSubmitting(false);
       setErrors({
         form:
           error instanceof Error ? error.message : 'Erro ao salvar exercício.',
       });
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
     }
   };
 

@@ -1,5 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, Platform, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowRight, Check } from 'lucide-react-native';
 import {
@@ -43,12 +43,15 @@ function toLocalDateKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function buildCurrentWeekDays() {
-  const now = new Date();
-  const todayKey = toLocalDateKey(now);
-  const weekStartStr = getLocalWeekStart(now);
-  const [y, m, d] = weekStartStr.split('-').map(Number);
-  const monday = new Date(y, m - 1, d);
+function parseLocalDateKey(dateKey: string): Date {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function buildWeekDaysForDateKey(todayKey: string) {
+  const reference = parseLocalDateKey(todayKey);
+  const weekStartStr = getLocalWeekStart(reference);
+  const monday = parseLocalDateKey(weekStartStr);
 
   return WEEKDAY_LABELS.map((label, index) => {
     const current = new Date(monday);
@@ -63,6 +66,19 @@ function buildCurrentWeekDays() {
   });
 }
 
+function msUntilNextLocalMidnight(now: Date = new Date()): number {
+  const nextMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    0,
+    0,
+    1,
+    0,
+  );
+  return Math.max(1000, nextMidnight.getTime() - now.getTime());
+}
+
 interface HomeStats {
   weekWorkouts: number;
   totalWorkouts: number;
@@ -73,6 +89,7 @@ interface HomeStats {
 
 export default function HomeScreen() {
   const { user } = useSession();
+  const [todayKey, setTodayKey] = useState(() => toLocalDateKey(new Date()));
   const [stats, setStats] = useState<HomeStats>({
     weekWorkouts: 0,
     totalWorkouts: 0,
@@ -81,11 +98,50 @@ export default function HomeScreen() {
     completedDayKeys: [],
   });
 
-  const weekDays = useMemo(() => buildCurrentWeekDays(), []);
-  const monthLabel = useMemo(() => {
-    const now = new Date();
-    return `${MONTH_SHORT[now.getMonth()]} ${now.getFullYear()}`;
+  const refreshTodayKey = useCallback(() => {
+    const currentKey = toLocalDateKey(new Date());
+    setTodayKey((prev) => (prev === currentKey ? prev : currentKey));
   }, []);
+
+  // Update day when returning from background or when midnight passes while open
+  useEffect(() => {
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        refreshTodayKey();
+      }
+    });
+
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        refreshTodayKey();
+      }
+    };
+
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
+
+    return () => {
+      appStateSub.remove();
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibility);
+      }
+    };
+  }, [refreshTodayKey]);
+
+  useEffect(() => {
+    const delay = msUntilNextLocalMidnight();
+    const timer = setTimeout(() => {
+      refreshTodayKey();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [todayKey, refreshTodayKey]);
+
+  const weekDays = useMemo(() => buildWeekDaysForDateKey(todayKey), [todayKey]);
+  const monthLabel = useMemo(() => {
+    const ref = parseLocalDateKey(todayKey);
+    return `${MONTH_SHORT[ref.getMonth()]} ${ref.getFullYear()}`;
+  }, [todayKey]);
 
   const firstName = useMemo(() => {
     const trimmed = user?.name?.trim() ?? '';
@@ -95,9 +151,14 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      refreshTodayKey();
 
       const load = async () => {
-        const weekStart = getLocalWeekStart();
+        const effectiveKey = toLocalDateKey(new Date());
+        const keyToUse = effectiveKey !== todayKey ? effectiveKey : todayKey;
+        const referenceDate = parseLocalDateKey(keyToUse);
+        const weekStart = getLocalWeekStart(referenceDate);
+        const currentWeekDays = buildWeekDaysForDateKey(keyToUse);
         const [sessions, goal, routines] = await Promise.all([
           sessionRepository.listCompleted(500),
           weeklyGoalRepository.getGoalEffectiveForWeek(weekStart),
@@ -106,7 +167,7 @@ export default function HomeScreen() {
 
         if (!active) return;
 
-        const weekKeys = new Set(weekDays.map((day) => day.key));
+        const weekKeys = new Set(currentWeekDays.map((day) => day.key));
         const completedInWeek = new Set<string>();
         let weekCount = 0;
 
@@ -131,7 +192,7 @@ export default function HomeScreen() {
       return () => {
         active = false;
       };
-    }, [weekDays]),
+    }, [todayKey, refreshTodayKey]),
   );
 
   const completedSet = useMemo(

@@ -79,7 +79,11 @@ export default function ForgotPasswordScreen() {
         setErrors({ form: result.error });
         return;
       }
-      router.replace({ pathname: '/(auth)/login', params: { reset: '1' } });
+      if (router.canGoBack()) {
+        router.dismissTo({ pathname: '/(auth)/login', params: { reset: '1' } });
+      } else {
+        router.replace({ pathname: '/(auth)/login', params: { reset: '1' } });
+      }
     } finally {
       submittingRef.current = false;
       setSubmitting(false);

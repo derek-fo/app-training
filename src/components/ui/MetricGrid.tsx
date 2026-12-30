@@ -22,19 +22,15 @@ export function MetricGrid({ items, className = '' }: MetricGridProps) {
       {items.map((item, idx) => (
         <View
           key={`${item.label}-${idx}`}
-          className={`flex-1 px-3 py-2.5 ${
+          className={`flex-1 min-w-0 px-3 py-2.5 ${
             idx > 0 ? 'border-l border-border' : ''
           }`}
         >
-          <Text
-            numberOfLines={1}
-            className="font-mono text-[9px] tracking-[1px] text-text-secondary uppercase"
-          >
+          <Text className="font-mono text-[9px] leading-[13px] tracking-[1px] text-text-secondary uppercase">
             {item.label}
           </Text>
           <Text
-            numberOfLines={1}
-            className={`font-mono-bold text-[15px] mt-1 ${
+            className={`font-mono-bold text-[15px] leading-[20px] mt-1 ${
               item.highlight || item.accent ? 'text-amber-light' : 'text-text'
             }`}
           >

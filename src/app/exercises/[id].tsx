@@ -74,8 +74,9 @@ export default function ExerciseDetailScreen() {
     setBusy(true);
     try {
       await exerciseRepository.hideCatalogExercise(exercise.id);
+      // Keep locked while navigating back to prevent double back navigation
       handleBack();
-    } finally {
+    } catch {
       busyRef.current = false;
       setBusy(false);
     }
@@ -100,8 +101,9 @@ export default function ExerciseDetailScreen() {
     setBusy(true);
     try {
       await exerciseRepository.archiveOrDelete(exercise.id);
+      // Keep locked while navigating back to prevent double back navigation
       handleBack();
-    } finally {
+    } catch {
       busyRef.current = false;
       setBusy(false);
     }
