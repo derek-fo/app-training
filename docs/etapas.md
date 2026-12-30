@@ -94,9 +94,9 @@ O dono não gostou muito do resultado, mas decidiu manter. Gosto visual não é 
 
 **Objetivo:** o dono consegue montar as próprias rotinas do zero e colocá-las na ordem que quiser.
 
-**Situação:** em desenvolvimento em 30/12/2026. Só a DA-40 está aberta, e não trava.
+**Situação:** em desenvolvimento em 30/12/2026. Só a DA-40 e a DA-43 estão abertas, e não travam.
 
-**Entra:** RN-21 a RN-28 e RN-61 a RN-79, com a lista de exercícios da etapa 3 em modo de seleção.
+**Entra:** RN-21 a RN-28 e RN-61 a RN-81, com a lista de exercícios da etapa 3 em modo de seleção.
 **Não entra:** iniciar treino (etapa 5), próximo treino e Pular (etapa 6). A RN-76 só pode ser testada na etapa 6. O botão Iniciar da RN-26 só aparece na etapa 5.
 
 - **E4-01** Sem rotina, a aba Treinos convida a criar a primeira.
@@ -176,6 +176,24 @@ O dono não gostou muito do resultado, mas decidiu manter. Gosto visual não é 
 - **E4-54** Com o exercício repetido, mesmo vazio, desmarcar pede confirmação. Confirmar remove todas as aparições e mantém os outros exercícios.
 - **E4-55** Marcar de novo o exercício removido o coloca no fim, com 3 séries válidas vazias.
 - **E4-56** Ao editar um treino salvo, desmarcar e confirmar só altera o treino depois de salvar.
+
+**Limites (RN-80 e RN-81)**
+
+"Não salva" aqui inclui: o app diz qual é o limite, e o campo continua com o que foi digitado.
+
+- **E4-57** Kg `999,99` salva e reabre igual. Kg `1000` não salva. O mesmo vale para a carga extra.
+- **E4-58** Kg `22,25` salva e reabre igual. Kg `22,125`, `2,500` e `999,999` não salvam nem são arredondados.
+- **E4-59** Reps `1` e `999` salvam e reabrem iguais. Reps `0` e `1000` não salvam.
+- **E4-60** Kg `0`, carga extra `0` e descanso `0` salvam e reabrem como 0, não vazios.
+- **E4-61** Carga extra vazia salva e reabre vazia, não com 0. Kg, reps e tempo vazios seguem o E4-16 e o E4-44.
+- **E4-62** Tempo `1` e `86400` segundos salvam e reabrem iguais. Tempo `0` não salva.
+- **E4-63** Tempo `9007199254740991` salva e reabre com os mesmos algarismos. Com `9007199254740993` ou 400 algarismos, só há dois resultados aceitos: reabrir idêntico, ou avisar que o aparelho não consegue guardar e não salvar. Nunca reabre vazio ou diferente.
+- **E4-64** Descanso de `3600` segundos salva e reabre igual. `3601` não salva. Partindo de `3600`, o botão de mais não passa disso; partindo de `0`, o de menos não fica negativo.
+- **E4-65** Nome com 60 letras salva e reabre inteiro. Com 61, digitado ou colado, o app avisa, não corta e não salva. Espaços no meio contam; 60 letras com espaços nas pontas salvam.
+- **E4-66** Com reps `1000` só na 2ª série da 2ª aparição de um exercício repetido, o erro aponta o exercício, a aparição, a série e o limite. Corrigir para `999` permite salvar. Repetir com a série de aquecimento.
+- **E4-67** Digitar kg `1000`, esperar 2 segundos, fechar e abrir o app e continuar o rascunho: o `1000` está lá, e o treino só salva depois da correção. Vale para treino novo e para edição.
+- **E4-68** Um treino salvo antes destes limites, com kg `1000` ou nome de 61 letras, aparece na lista e abre para ver e editar com o valor original. Sair sem mudar nada não pergunta. Mudar só outro campo e salvar pede a correção; depois dela, salva.
+- **E4-69** O treino do E4-68 pode ser reordenado, arquivado e restaurado sem correção, e o valor continua o mesmo.
 
 Na etapa 4 ainda não existem sessões, então todo treino é "nunca feito". Os outros casos da RN-67 são testados no E5-15.
 

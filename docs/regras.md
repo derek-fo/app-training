@@ -67,6 +67,8 @@ Para exercício, "usado" significa estar em uma rotina ou em uma sessão (**C**)
 | RN-77 | Arquivar um treino pede confirmação. | P |
 | RN-78 | Se o app fechar durante a **edição** de um treino já salvo, as mudanças também ficam guardadas. Ao abrir a edição daquele treino, o app pergunta se quer continuar. Os detalhes estão em [Rascunho da edição](#rascunho-da-edição). | D |
 | RN-79 | Desmarcar na lista um exercício **já preenchido ou repetido** pede confirmação e remove todas as aparições. Os detalhes estão em [Desmarcar na lista](#desmarcar-na-lista). | D |
+| RN-80 | Ao montar ou editar um treino, kg, carga extra, reps, descanso e nome têm limite. O tempo do exercício não tem. Zero só vale em kg, carga extra e descanso. Os valores estão em [Limites ao montar treino](#limites-ao-montar-treino). | D |
+| RN-81 | Valor fora do limite não é salvo no treino nem alterado em silêncio. O app aponta onde está e qual é o limite, e o que foi digitado continua no campo. | R |
 
 ### Rascunho do treino novo
 
@@ -125,6 +127,34 @@ Se a rotina for atualizada por um treino feito enquanto existe um rascunho de ed
 Confirmar remove todas as aparições, com as séries e o descanso delas (**D**). Cancelar mantém tudo, e o exercício continua marcado (**R**). Marcar de novo começa como exercício novo: no fim, com 3 séries vazias (**R**). Para tirar só uma aparição, remova pelo card (**R**). Exercício oculto não está na lista, então só sai pelo card (**R**).
 
 Mudar só o descanso, a quantidade de séries ou o aquecimento está na [DA-40](duvidas.md).
+
+### Limites ao montar treino
+
+Valores da RN-80, decididos pelo dono (**D**):
+
+| Campo | Menor | Maior | Pode ficar vazio? |
+|---|---|---|---|
+| Kg e carga extra | 0 | 999,99 | Sim (RN-11 e RN-62) |
+| Reps | 1 | 999 | Sim (RN-62) |
+| Tempo do exercício | 1 segundo | Sem limite | Sim (RN-74) |
+| Descanso | 0 | 60 minutos (3600 segundos) | Está na [DA-43](duvidas.md) |
+| Nome do treino | 1 letra | 60 letras | Não (RN-62) |
+
+Os detalhes abaixo resultam da RN-80 e das outras regras (**R**):
+
+| Assunto | Como funciona |
+|---|---|
+| Onde vale | Em toda série, válida ou de aquecimento, e em cada aparição. Com dois halteres, o limite é o de cada um (RN-12) |
+| O que o app mostra | Em kg, reps e tempo: o exercício, a série e o limite. No descanso: o exercício e o limite. Se o exercício se repete, diz qual aparição |
+| Casas decimais do kg | Até duas. Com a terceira, mesmo que seja zero, o app avisa e não salva. Não arredonda nem corta |
+| Zero e vazio | São diferentes: 0 reabre como 0, e vazio reabre vazio |
+| Nome | Dá para digitar ou colar mais de 60, mas o app avisa e não salva. Não corta o texto. Letras, números, símbolos e espaços contam, menos os espaços nas pontas |
+| Botões de mais e menos do descanso | Não levam o valor para fora do limite |
+| Tempo muito grande | Reabre com os mesmos algarismos. Se o aparelho não consegue guardar o número com exatidão, o app avisa e não salva. É limitação técnica, não limite do app |
+| Rascunho | Guarda o que foi digitado, mesmo fora do limite (RN-69 e RN-78). A correção só é exigida ao salvar o treino |
+| Treino ou rascunho já salvo com valor fora do limite | Abre normalmente e mostra o valor. A correção é pedida ao salvar a edição, mesmo que a mudança tenha sido em outro campo. Ver, reordenar, arquivar e restaurar não exigem correção |
+
+O registro das séries durante o treino está na [DA-41](duvidas.md).
 
 ### Exercício repetido no mesmo treino
 

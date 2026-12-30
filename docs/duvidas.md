@@ -7,6 +7,7 @@ Só o dono decide. As sugestões são da Docs (**S**) e não valem como regra at
 ## Etapa 4, sem travar
 
 - **DA-40** Desmarcar na lista também pede confirmação quando só o descanso, a quantidade de séries ou o aquecimento mudou, sem kg, reps nem tempo? *Sugestão: sim. Até a resposta, pedir ou não pedir é aceito nesse caso.*
+- **DA-43** O descanso pode ficar vazio ao salvar o treino? *Hoje não salva e pede o valor (C). Sugestão: manter assim, porque dá para usar 0.*
 
 ## Etapas 1 a 3.5
 
@@ -18,6 +19,7 @@ Só o dono decide. As sugestões são da Docs (**S**) e não valem como regra at
 | DA-10 | Ocultar um exercício do catálogo deve pedir confirmação? | Não pede, e dá para restaurar |
 | DA-11 | As fotos (9,3 MB) podem baixar nos dados móveis ou só no Wi-Fi? | Baixam em qualquer conexão |
 | DA-12 | A busca com várias palavras deve achar em qualquer ordem, como "supino halteres"? | Procura o texto exato. A decisão de 30/12 não tratou disso |
+| DA-42 | O nome de exercício próprio também tem limite de tamanho? *Sugestão: 60 letras, como o nome do treino.* | Sem limite |
 
 ## Etapa 5: treino em andamento
 
@@ -33,6 +35,7 @@ Só o dono decide. As sugestões são da Docs (**S**) e não valem como regra at
 - **DA-35** Com exercício repetido, "Hora de subir a carga" exige 12 reps nas séries válidas de todas as aparições juntas ou olha cada uma separada? *Sugestão: cada uma separada, porque a carga pode ser diferente.*
 - **DA-36** Dá para excluir ou arquivar um treino que está em andamento? *Sugestão: não, só depois de finalizar ou descartar.*
 - **DA-39** Se existe um rascunho de edição de um treino e, ao finalizar uma sessão, a rotina é atualizada (RN-43), o que acontece com o rascunho? *Sugestão: ao abrir a edição, avisar que o treino mudou depois do rascunho e deixar escolher entre os dois.*
+- **DA-41** Os limites da RN-80 valem também para as séries registradas durante o treino? *Sugestão: sim, com o mesmo aviso.*
 
 ## Etapa 6: Início e meta
 
@@ -50,6 +53,7 @@ Só o dono decide. As sugestões são da Docs (**S**) e não valem como regra at
 - **DA-26** Importar um backup substitui tudo ou junta com o que existe?
 - **DA-27** O arquivo de backup inclui a conta e a senha protegida, ou só os treinos?
 - **DA-28** Dá para mudar nome, e-mail e senha no Perfil?
+- **DA-44** O descanso padrão do Perfil também vai até 60 minutos? *Sugestão: sim. Se for maior, todo exercício adicionado já começa fora do limite da RN-80.*
 
 ## Antes de usar de verdade ou publicar
 

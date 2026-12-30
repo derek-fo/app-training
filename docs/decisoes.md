@@ -18,6 +18,8 @@ Mais recentes primeiro. As marcas de origem estão no [README](README.md#origem-
 | Se o app fechar no meio da montagem de um treino novo, ele fica guardado, e criar treino pergunta se quer continuar (RN-69) | Não perder o treino que estava sendo feito. Substitui a sugestão "o que não foi salvo se perde" | D |
 | O mesmo vale para a edição de um treino já salvo: abrir a edição daquele treino pergunta se quer continuar (DA-37, RN-78) | Funcionar igual ao treino novo | D |
 | Desmarcar na lista um exercício já preenchido ou repetido pede confirmação e remove todas as aparições (DA-38, RN-79) | Não informado | D |
+| Limites ao montar treino: kg e carga extra até 999,99; reps até 999; descanso até 60 minutos; nome até 60 letras; tempo do exercício sem limite. Zero só em kg, carga extra e descanso (RN-80) | Números absurdos eram aceitos e sumiam ao reabrir (bug B-18 dos testes) | D |
+| Valor fora do limite gera aviso e não é salvo, sem cortar nem arredondar, inclusive no nome e na terceira casa decimal do kg (RN-81) | Definição da Docs a partir dos limites: impedir a digitação cortaria um texto colado sem o usuário perceber | R |
 | Detalhes da etapa 4: filtro por grupos, ordem dos exercícios, decimais, tempo vazio, nome repetido, treino criado no meio do ciclo e confirmação ao arquivar (RN-70, RN-71 e RN-73 a RN-77) | Enviados em bloco; o dono pediu para mudar só o que virou a RN-69 | P |
 | Repetir exercício por um botão no card, com a nova aparição no fim (DA-33, RN-72) | Mesmo bloco, não contestado | P |
 | "Feito" significa ter pelo menos uma sessão finalizada (RN-67) | Definição da Docs a partir das regras, para não depender de como o banco guarda o ciclo | R |
