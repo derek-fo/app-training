@@ -187,12 +187,11 @@ export default function ExerciseFormScreen() {
       }
       // Keep submittingRef/submitting locked while the screen exits to prevent duplicate submits
       handleBack();
-    } catch (error: unknown) {
+    } catch {
       submittingRef.current = false;
       setSubmitting(false);
       setErrors({
-        form:
-          error instanceof Error ? error.message : 'Erro ao salvar exercício.',
+        form: 'Não foi possível salvar o exercício. Tente novamente.',
       });
     }
   };
