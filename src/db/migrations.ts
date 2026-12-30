@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import catalogV1 from '@/data/catalogo-v1.json';
 import { nowUtcIso } from '@/db/utils';
 
-export const CURRENT_DB_VERSION = 2;
+export const CURRENT_DB_VERSION = 3;
 
 export async function migrateDatabaseIfNeeded(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version;');
@@ -223,6 +223,51 @@ export async function migrateDatabaseIfNeeded(db: SQLiteDatabase): Promise<void>
       }
 
       currentVersion = 2;
+    }
+
+    if (currentVersion < 3) {
+      await db.execAsync(`
+        DROP TRIGGER IF EXISTS trg_prevent_delete_used_routine;
+
+        -- RN-67: somente rotina com pelo menos uma sessao finalizada e bloqueada contra exclusao
+        CREATE TRIGGER trg_prevent_delete_used_routine
+        BEFORE DELETE ON routines
+        WHEN EXISTS (
+          SELECT 1 FROM workout_sessions
+          WHERE routine_id = OLD.id AND status = 'completed'
+        )
+        BEGIN
+          SELECT RAISE(ABORT, 'Rotina ja finalizada deve ser arquivada, nao apagada');
+        END;
+
+        -- RN-67: estar no ciclo ou ter sessao descartada nao impede excluir rotina nunca feita
+        CREATE TRIGGER trg_cleanup_uncompleted_routine_refs
+        BEFORE DELETE ON routines
+        WHEN NOT EXISTS (
+          SELECT 1 FROM workout_sessions
+          WHERE routine_id = OLD.id AND status = 'completed'
+        )
+        BEGIN
+          DELETE FROM cycle_entries WHERE routine_id = OLD.id;
+          UPDATE workout_sessions
+          SET routine_id = NULL
+          WHERE routine_id = OLD.id AND status = 'discarded';
+        END;
+
+        -- RN-69 e RN-78: rascunhos de treino novo ('new') e de edicao ('edit:<routine_id>')
+        CREATE TABLE IF NOT EXISTS routine_drafts (
+          draft_key TEXT PRIMARY KEY NOT NULL,
+          routine_id TEXT UNIQUE,
+          current_step TEXT NOT NULL CHECK (
+            current_step IN ('groups', 'exercises', 'sets', 'name')
+          ),
+          payload_json TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          FOREIGN KEY (routine_id) REFERENCES routines(id) ON DELETE CASCADE
+        );
+      `);
+
+      currentVersion = 3;
     }
 
     await db.execAsync(`PRAGMA user_version = ${CURRENT_DB_VERSION};`);

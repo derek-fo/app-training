@@ -4,6 +4,7 @@ export type ExerciseType = 'carga_reps' | 'peso_corporal' | 'tempo';
 export type SetKind = 'warmup' | 'working';
 export type CycleStatus = 'pending' | 'done' | 'skipped';
 export type SessionStatus = 'in_progress' | 'completed' | 'discarded';
+export type WorkoutBuilderStep = 'groups' | 'exercises' | 'sets' | 'name';
 
 export interface UserRecord {
   id: string;
