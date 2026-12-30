@@ -38,6 +38,7 @@ export interface ExerciseRecord {
   equipment: string;
   weightPerDumbbell: boolean;
   imageUri: string | null;
+  imageEndUri: string | null;
   isCustom: boolean;
   archived: boolean;
   createdAt: string;

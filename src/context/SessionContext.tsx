@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { initializeDatabase } from '@/db/client';
 import { authService, type AuthUser } from '@/features/auth/authService';
+import { startExerciseImageSync } from '@/features/exercises/imageCache';
 
 interface SessionContextValue {
   user: AuthUser | null;
@@ -65,6 +66,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (user !== null) {
+      startExerciseImageSync();
+    }
+  }, [user]);
 
   const login = useCallback(
     async (input: { email: string; password: string }) => {

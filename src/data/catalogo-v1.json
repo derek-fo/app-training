@@ -1,0 +1,912 @@
+[
+  {
+    "id": "32158361-8477-5ba1-b136-69852d08580d",
+    "nome": "Supino reto com barra",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Barbell_Bench_Press_-_Medium_Grip/0.jpg",
+      "Barbell_Bench_Press_-_Medium_Grip/1.jpg"
+    ]
+  },
+  {
+    "id": "de129b96-8f7e-55ed-a099-b4a9b4de5076",
+    "nome": "Supino reto com halteres",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Dumbbell_Bench_Press/0.jpg",
+      "Dumbbell_Bench_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "9eb8fffe-208e-556e-a989-5b1cadfdcd89",
+    "nome": "Supino inclinado com barra",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg",
+      "Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg"
+    ]
+  },
+  {
+    "id": "7681927c-91d9-5b0f-980f-884d2c8087ce",
+    "nome": "Supino inclinado com halteres",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Incline_Dumbbell_Press/0.jpg",
+      "Incline_Dumbbell_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "e8a6b713-8f93-548a-89b7-67fabee494b4",
+    "nome": "Supino declinado com barra",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Decline_Barbell_Bench_Press/0.jpg",
+      "Decline_Barbell_Bench_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "8d94b2f0-adb4-53ee-8ea4-ab56361591e1",
+    "nome": "Supino na máquina",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Leverage_Chest_Press/0.jpg",
+      "Leverage_Chest_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "dbe62bc9-2cb0-55ec-a309-9bb7ac0d9b2f",
+    "nome": "Crucifixo com halteres",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Dumbbell_Flyes/0.jpg",
+      "Dumbbell_Flyes/1.jpg"
+    ]
+  },
+  {
+    "id": "d13b0b87-3c4c-5b8f-b48d-6dc3ee13f9c8",
+    "nome": "Voador (peck deck)",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Butterfly/0.jpg",
+      "Butterfly/1.jpg"
+    ]
+  },
+  {
+    "id": "9986dcb9-77d8-54c3-9ac6-d36f69f987ca",
+    "nome": "Crossover na polia alta",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Cable_Crossover/0.jpg",
+      "Cable_Crossover/1.jpg"
+    ]
+  },
+  {
+    "id": "6daaf05b-b7d0-5c15-9198-0e31703725c5",
+    "nome": "Crossover na polia baixa",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Low_Cable_Crossover/0.jpg",
+      "Low_Cable_Crossover/1.jpg"
+    ]
+  },
+  {
+    "id": "5263843f-106a-5b99-b560-86972e93a9e5",
+    "nome": "Paralelas para peito (dips)",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Paralelas",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Dips_-_Chest_Version/0.jpg",
+      "Dips_-_Chest_Version/1.jpg"
+    ]
+  },
+  {
+    "id": "64dffa37-e5a4-50d5-87c1-8fe0d3aaaa6d",
+    "nome": "Flexão de braço",
+    "grupo": "peito",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Peso do corpo",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Pushups/0.jpg",
+      "Pushups/1.jpg"
+    ]
+  },
+  {
+    "id": "656fdf16-ccc8-56ca-8d77-a03635c5ab7b",
+    "nome": "Puxada frontal aberta",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Wide-Grip_Lat_Pulldown/0.jpg",
+      "Wide-Grip_Lat_Pulldown/1.jpg"
+    ]
+  },
+  {
+    "id": "afbf4a4d-2f1a-5f33-b0bc-50b97c347c12",
+    "nome": "Puxada com triângulo",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "V-Bar_Pulldown/0.jpg",
+      "V-Bar_Pulldown/1.jpg"
+    ]
+  },
+  {
+    "id": "ae60e0e5-4177-553a-a7f7-032b5beb99ae",
+    "nome": "Puxada supinada",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Underhand_Cable_Pulldowns/0.jpg",
+      "Underhand_Cable_Pulldowns/1.jpg"
+    ]
+  },
+  {
+    "id": "2d8a438b-06c4-55e0-b980-08f21066cefc",
+    "nome": "Barra fixa",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Barra fixa",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Pullups/0.jpg",
+      "Pullups/1.jpg"
+    ]
+  },
+  {
+    "id": "6f9028ee-ce39-5145-b5f7-776507e7f6b8",
+    "nome": "Barra fixa supinada",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Barra fixa",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Chin-Up/0.jpg",
+      "Chin-Up/1.jpg"
+    ]
+  },
+  {
+    "id": "f1810099-2a1a-53a6-a577-3c0d8793fc31",
+    "nome": "Remada curvada com barra",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Bent_Over_Barbell_Row/0.jpg",
+      "Bent_Over_Barbell_Row/1.jpg"
+    ]
+  },
+  {
+    "id": "eae630a4-4ea8-5945-ac64-8cdf5915efec",
+    "nome": "Remada unilateral com halter",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halter",
+    "pesoPorHalter": false,
+    "imagens": [
+      "One-Arm_Dumbbell_Row/0.jpg",
+      "One-Arm_Dumbbell_Row/1.jpg"
+    ]
+  },
+  {
+    "id": "25efe8f5-0dc7-5a3b-991f-f2e72411e35c",
+    "nome": "Remada baixa na polia",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Seated_Cable_Rows/0.jpg",
+      "Seated_Cable_Rows/1.jpg"
+    ]
+  },
+  {
+    "id": "efec7d4a-c1dc-5c9e-b849-1c749957cd5a",
+    "nome": "Remada cavalinho",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "T-Bar_Row_with_Handle/0.jpg",
+      "T-Bar_Row_with_Handle/1.jpg"
+    ]
+  },
+  {
+    "id": "6b06868b-5dfe-5d01-a016-0a4a9ac61891",
+    "nome": "Remada na máquina",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Leverage_Iso_Row/0.jpg",
+      "Leverage_Iso_Row/1.jpg"
+    ]
+  },
+  {
+    "id": "73d70347-c6a5-5319-b482-2444ad2355b1",
+    "nome": "Pulldown com corda",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Rope_Straight-Arm_Pulldown/0.jpg",
+      "Rope_Straight-Arm_Pulldown/1.jpg"
+    ]
+  },
+  {
+    "id": "b0d15df4-03f7-5e3a-a9ed-349a4e231664",
+    "nome": "Extensão lombar",
+    "grupo": "costas",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Banco romano",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Hyperextensions_Back_Extensions/0.jpg",
+      "Hyperextensions_Back_Extensions/1.jpg"
+    ]
+  },
+  {
+    "id": "ac9427a4-cd91-589a-bd22-a0c6595cc661",
+    "nome": "Desenvolvimento com halteres",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Dumbbell_Shoulder_Press/0.jpg",
+      "Dumbbell_Shoulder_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "f99d292d-dc4d-53b5-8c93-108d92f9022f",
+    "nome": "Desenvolvimento militar com barra",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Standing_Military_Press/0.jpg",
+      "Standing_Military_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "04a69f03-566d-57cc-a357-677755a13aca",
+    "nome": "Desenvolvimento na máquina",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Machine_Shoulder_Military_Press/0.jpg",
+      "Machine_Shoulder_Military_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "106ae6eb-e331-53bf-8b95-e28b6e5833e9",
+    "nome": "Desenvolvimento Arnold",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Arnold_Dumbbell_Press/0.jpg",
+      "Arnold_Dumbbell_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "4e9e1a31-053a-58cb-81a3-33c8dbb4369a",
+    "nome": "Elevação lateral com halteres",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Side_Lateral_Raise/0.jpg",
+      "Side_Lateral_Raise/1.jpg"
+    ]
+  },
+  {
+    "id": "a6b4ad49-4be4-5896-9c31-35ad643a8c81",
+    "nome": "Elevação lateral na polia",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Standing_Low-Pulley_Deltoid_Raise/0.jpg",
+      "Standing_Low-Pulley_Deltoid_Raise/1.jpg"
+    ]
+  },
+  {
+    "id": "e64f3d11-5c00-5600-ad21-226e9a88f24f",
+    "nome": "Elevação frontal com halteres",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Front_Dumbbell_Raise/0.jpg",
+      "Front_Dumbbell_Raise/1.jpg"
+    ]
+  },
+  {
+    "id": "dd785340-527b-5961-a31e-144f43ad01c7",
+    "nome": "Crucifixo inverso na máquina",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Reverse_Machine_Flyes/0.jpg",
+      "Reverse_Machine_Flyes/1.jpg"
+    ]
+  },
+  {
+    "id": "f2f8ed20-1c6f-5983-8980-1ad698253c92",
+    "nome": "Crucifixo inverso com halteres",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
+      "Seated_Bent-Over_Rear_Delt_Raise/1.jpg"
+    ]
+  },
+  {
+    "id": "4ef8e465-0f05-5c58-a70f-e6fbe76fee85",
+    "nome": "Face pull",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Face_Pull/0.jpg",
+      "Face_Pull/1.jpg"
+    ]
+  },
+  {
+    "id": "9dcc8acb-207a-5325-baf5-df4ec6d022f5",
+    "nome": "Encolhimento com halteres",
+    "grupo": "ombro",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Dumbbell_Shrug/0.jpg",
+      "Dumbbell_Shrug/1.jpg"
+    ]
+  },
+  {
+    "id": "531db9e9-34bb-54c3-9c8f-b7c57cbee7d6",
+    "nome": "Rosca direta com barra",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Barbell_Curl/0.jpg",
+      "Barbell_Curl/1.jpg"
+    ]
+  },
+  {
+    "id": "d2f25c18-c2d8-5540-a83f-410aa6ce6928",
+    "nome": "Rosca direta com barra W",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Barra W",
+    "pesoPorHalter": false,
+    "imagens": [
+      "EZ-Bar_Curl/0.jpg",
+      "EZ-Bar_Curl/1.jpg"
+    ]
+  },
+  {
+    "id": "25df252a-3a85-5fb4-bd42-791ca0b520e9",
+    "nome": "Rosca alternada com halteres",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Dumbbell_Alternate_Bicep_Curl/0.jpg",
+      "Dumbbell_Alternate_Bicep_Curl/1.jpg"
+    ]
+  },
+  {
+    "id": "09b5cc85-7fc1-5bb1-b74f-1a8dbbd35486",
+    "nome": "Rosca martelo",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Hammer_Curls/0.jpg",
+      "Hammer_Curls/1.jpg"
+    ]
+  },
+  {
+    "id": "fad5e2dc-d274-504b-b77b-fb5b875322d0",
+    "nome": "Rosca Scott",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Barra W",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Preacher_Curl/0.jpg",
+      "Preacher_Curl/1.jpg"
+    ]
+  },
+  {
+    "id": "9b19223a-aca9-5736-9528-c180cb091c0f",
+    "nome": "Rosca concentrada",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Halter",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Concentration_Curls/0.jpg",
+      "Concentration_Curls/1.jpg"
+    ]
+  },
+  {
+    "id": "313e5a24-83a3-5e24-af92-630ccf3b8e2b",
+    "nome": "Rosca na polia",
+    "grupo": "braco",
+    "subgrupo": "biceps",
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Standing_Biceps_Cable_Curl/0.jpg",
+      "Standing_Biceps_Cable_Curl/1.jpg"
+    ]
+  },
+  {
+    "id": "0f65bf8d-4c5e-5555-ad2b-3f7fe1b59ea2",
+    "nome": "Tríceps na polia com corda",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+      "Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+    ]
+  },
+  {
+    "id": "56b87fa3-f0e8-5d3b-b8e5-93be6549ad01",
+    "nome": "Tríceps na polia com barra",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Triceps_Pushdown/0.jpg",
+      "Triceps_Pushdown/1.jpg"
+    ]
+  },
+  {
+    "id": "a9065947-c694-5be6-96f2-0ac72d42084c",
+    "nome": "Tríceps testa",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "carga_reps",
+    "equipamento": "Barra W",
+    "pesoPorHalter": false,
+    "imagens": [
+      "EZ-Bar_Skullcrusher/0.jpg",
+      "EZ-Bar_Skullcrusher/1.jpg"
+    ]
+  },
+  {
+    "id": "fa6d8201-4794-506a-afdc-a63beca96da4",
+    "nome": "Tríceps francês com halter",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "carga_reps",
+    "equipamento": "Halter",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Standing_Dumbbell_Triceps_Extension/0.jpg",
+      "Standing_Dumbbell_Triceps_Extension/1.jpg"
+    ]
+  },
+  {
+    "id": "1117e6ed-fb39-5839-a18f-b9a11974101b",
+    "nome": "Supino fechado",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Close-Grip_Barbell_Bench_Press/0.jpg",
+      "Close-Grip_Barbell_Bench_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "367dc936-5300-580c-a8e5-c712e4a1c577",
+    "nome": "Paralelas para tríceps (dips)",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "peso_corporal",
+    "equipamento": "Paralelas",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Dips_-_Triceps_Version/0.jpg",
+      "Dips_-_Triceps_Version/1.jpg"
+    ]
+  },
+  {
+    "id": "62909aa8-664d-588e-a144-03ba6d78ab94",
+    "nome": "Mergulho no banco",
+    "grupo": "braco",
+    "subgrupo": "triceps",
+    "tipo": "peso_corporal",
+    "equipamento": "Banco",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Bench_Dips/0.jpg",
+      "Bench_Dips/1.jpg"
+    ]
+  },
+  {
+    "id": "605c3bd6-6f96-53bd-b794-68e9b7b96b1a",
+    "nome": "Agachamento livre",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Barbell_Squat/0.jpg",
+      "Barbell_Squat/1.jpg"
+    ]
+  },
+  {
+    "id": "97a98468-e1a1-5085-a36a-1a6d645d58b3",
+    "nome": "Agachamento hack",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Hack_Squat/0.jpg",
+      "Hack_Squat/1.jpg"
+    ]
+  },
+  {
+    "id": "44a1b02e-cf78-5a33-80cb-504c704b91ad",
+    "nome": "Leg press",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Leg_Press/0.jpg",
+      "Leg_Press/1.jpg"
+    ]
+  },
+  {
+    "id": "6b4c912c-2f01-5488-94c6-f3caba409731",
+    "nome": "Cadeira extensora",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Leg_Extensions/0.jpg",
+      "Leg_Extensions/1.jpg"
+    ]
+  },
+  {
+    "id": "2416f611-4ffb-5f09-b2fc-bdcdc3eae8bb",
+    "nome": "Mesa flexora",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Lying_Leg_Curls/0.jpg",
+      "Lying_Leg_Curls/1.jpg"
+    ]
+  },
+  {
+    "id": "c3f5ab68-ab65-5dce-99df-6fa7863dbef0",
+    "nome": "Cadeira flexora",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Seated_Leg_Curl/0.jpg",
+      "Seated_Leg_Curl/1.jpg"
+    ]
+  },
+  {
+    "id": "b4268cbf-39aa-5c6f-aaa8-a370c148b0d9",
+    "nome": "Stiff com barra",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Stiff-Legged_Barbell_Deadlift/0.jpg",
+      "Stiff-Legged_Barbell_Deadlift/1.jpg"
+    ]
+  },
+  {
+    "id": "b122d851-60b2-5344-b627-2d007061c404",
+    "nome": "Levantamento terra",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Barbell_Deadlift/0.jpg",
+      "Barbell_Deadlift/1.jpg"
+    ]
+  },
+  {
+    "id": "b3a8ddbe-2e21-5b79-8a8c-dfd12f305d30",
+    "nome": "Agachamento búlgaro",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Split_Squat_with_Dumbbells/0.jpg",
+      "Split_Squat_with_Dumbbells/1.jpg"
+    ]
+  },
+  {
+    "id": "8ae91748-980e-56b4-b1ff-8cd018b4f501",
+    "nome": "Avanço com halteres",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Halteres",
+    "pesoPorHalter": true,
+    "imagens": [
+      "Dumbbell_Lunges/0.jpg",
+      "Dumbbell_Lunges/1.jpg"
+    ]
+  },
+  {
+    "id": "9786aab5-fc31-5cd5-b109-ef6ea091d98a",
+    "nome": "Elevação pélvica com barra",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Barra",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Barbell_Hip_Thrust/0.jpg",
+      "Barbell_Hip_Thrust/1.jpg"
+    ]
+  },
+  {
+    "id": "ae674253-c3e5-5643-93c8-697299bdc073",
+    "nome": "Cadeira abdutora",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Thigh_Abductor/0.jpg",
+      "Thigh_Abductor/1.jpg"
+    ]
+  },
+  {
+    "id": "1101134a-1b02-5a98-8791-4afb846aa9b9",
+    "nome": "Cadeira adutora",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Thigh_Adductor/0.jpg",
+      "Thigh_Adductor/1.jpg"
+    ]
+  },
+  {
+    "id": "14248b20-4a5a-52dc-9cb8-9dd684a6f3b0",
+    "nome": "Panturrilha em pé",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Standing_Calf_Raises/0.jpg",
+      "Standing_Calf_Raises/1.jpg"
+    ]
+  },
+  {
+    "id": "cb1d374e-d74c-5669-93f7-6f81003d079e",
+    "nome": "Panturrilha sentado",
+    "grupo": "perna",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Máquina",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Seated_Calf_Raise/0.jpg",
+      "Seated_Calf_Raise/1.jpg"
+    ]
+  },
+  {
+    "id": "88e3fc3f-4ad9-553b-b001-28bddf55ef66",
+    "nome": "Prancha",
+    "grupo": "core",
+    "subgrupo": null,
+    "tipo": "tempo",
+    "equipamento": "Peso do corpo",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Plank/0.jpg",
+      "Plank/1.jpg"
+    ]
+  },
+  {
+    "id": "eee2a774-04bd-590d-964f-8bdc0d09de45",
+    "nome": "Prancha lateral",
+    "grupo": "core",
+    "subgrupo": null,
+    "tipo": "tempo",
+    "equipamento": "Peso do corpo",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Side_Bridge/0.jpg",
+      "Side_Bridge/1.jpg"
+    ]
+  },
+  {
+    "id": "dbe4d8b2-cd65-5631-8f7b-8334a7b568aa",
+    "nome": "Abdominal no solo",
+    "grupo": "core",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Peso do corpo",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Crunches/0.jpg",
+      "Crunches/1.jpg"
+    ]
+  },
+  {
+    "id": "8208e575-472d-54bf-83c8-489baf838a77",
+    "nome": "Abdominal na polia",
+    "grupo": "core",
+    "subgrupo": null,
+    "tipo": "carga_reps",
+    "equipamento": "Polia",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Cable_Crunch/0.jpg",
+      "Cable_Crunch/1.jpg"
+    ]
+  },
+  {
+    "id": "838765b9-40c6-56bf-ba97-61e497ad22a5",
+    "nome": "Elevação de pernas na barra",
+    "grupo": "core",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Barra fixa",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Hanging_Leg_Raise/0.jpg",
+      "Hanging_Leg_Raise/1.jpg"
+    ]
+  },
+  {
+    "id": "c8777098-ff78-58e6-a7c4-24b36ca4a112",
+    "nome": "Roda abdominal",
+    "grupo": "core",
+    "subgrupo": null,
+    "tipo": "peso_corporal",
+    "equipamento": "Roda abdominal",
+    "pesoPorHalter": false,
+    "imagens": [
+      "Ab_Roller/0.jpg",
+      "Ab_Roller/1.jpg"
+    ]
+  }
+]

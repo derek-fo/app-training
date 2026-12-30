@@ -1,7 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import catalogV1 from '@/data/catalogo-v1.json';
 import { nowUtcIso } from '@/db/utils';
 
-export const CURRENT_DB_VERSION = 1;
+export const CURRENT_DB_VERSION = 2;
 
 export async function migrateDatabaseIfNeeded(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version;');
@@ -188,6 +189,40 @@ export async function migrateDatabaseIfNeeded(db: SQLiteDatabase): Promise<void>
       );
 
       currentVersion = 1;
+    }
+
+    if (currentVersion < 2) {
+      await db.execAsync(`
+        ALTER TABLE exercises ADD COLUMN image_end_uri TEXT;
+      `);
+
+      const now = nowUtcIso();
+      for (const item of catalogV1) {
+        const startPath = item.imagens?.[0] ?? null;
+        const endPath = item.imagens?.[1] ?? null;
+        await db.runAsync(
+          `INSERT OR IGNORE INTO exercises (
+            id, name, muscle_group, muscle_subgroup, exercise_type,
+            equipment, weight_per_dumbbell, image_uri, image_end_uri,
+            is_custom, archived, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?);`,
+          [
+            item.id,
+            item.nome,
+            item.grupo,
+            item.subgrupo,
+            item.tipo,
+            item.equipamento,
+            item.pesoPorHalter ? 1 : 0,
+            startPath,
+            endPath,
+            now,
+            now,
+          ],
+        );
+      }
+
+      currentVersion = 2;
     }
 
     await db.execAsync(`PRAGMA user_version = ${CURRENT_DB_VERSION};`);

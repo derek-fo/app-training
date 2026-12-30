@@ -1,6 +1,6 @@
 import { getDatabase } from '@/db/client';
 import type { WeeklyGoalRecord } from '@/db/types';
-import { createId, getUtcWeekStart, nowUtcIso } from '@/db/utils';
+import { createId, getLocalWeekStart, nowUtcIso } from '@/db/utils';
 
 interface WeeklyGoalRow {
   id: string;
@@ -21,7 +21,7 @@ function mapGoal(row: WeeklyGoalRow): WeeklyGoalRecord {
 export const weeklyGoalRepository = {
   async setGoalForWeek(
     targetDays: number,
-    weekStart: string = getUtcWeekStart(),
+    weekStart: string = getLocalWeekStart(),
   ): Promise<WeeklyGoalRecord> {
     const db = await getDatabase();
     const existing = await db.getFirstAsync<WeeklyGoalRow>(
@@ -55,7 +55,7 @@ export const weeklyGoalRepository = {
   },
 
   async getGoalEffectiveForWeek(
-    weekStart: string = getUtcWeekStart(),
+    weekStart: string = getLocalWeekStart(),
   ): Promise<WeeklyGoalRecord | null> {
     const db = await getDatabase();
     const row = await db.getFirstAsync<WeeklyGoalRow>(
