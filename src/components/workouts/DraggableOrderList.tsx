@@ -170,6 +170,20 @@ function DraggableRow<T>({
     [onWebPointerDown, panResponder.panHandlers],
   );
 
+  const controls = useMemo<DraggableItemControls>(
+    () => ({
+      index,
+      total,
+      isDragging,
+      canMoveUp: index > 0 && !disabled,
+      canMoveDown: index < total - 1 && !disabled,
+      moveUp: () => onMoveBy(index, -1),
+      moveDown: () => onMoveBy(index, 1),
+      dragHandleProps,
+    }),
+    [disabled, dragHandleProps, index, isDragging, onMoveBy, total],
+  );
+
   return (
     <Animated.View
       onLayout={handleLayout}
@@ -181,19 +195,12 @@ function DraggableRow<T>({
         opacity: isDragging ? 0.96 : 1,
       }}
     >
-      {renderItem(item, {
-        index,
-        total,
-        isDragging,
-        canMoveUp: index > 0 && !disabled,
-        canMoveDown: index < total - 1 && !disabled,
-        moveUp: () => onMoveBy(index, -1),
-        moveDown: () => onMoveBy(index, 1),
-        dragHandleProps,
-      })}
+      {renderItem(item, controls)}
     </Animated.View>
   );
 }
+
+const MemoDraggableRow = React.memo(DraggableRow) as typeof DraggableRow;
 
 export function DraggableOrderList<T>({
   items,
@@ -337,7 +344,7 @@ export function DraggableOrderList<T>({
       {items.map((item, index) => {
         const key = keyExtractor(item);
         return (
-          <DraggableRow
+          <MemoDraggableRow
             key={key}
             item={item}
             itemKey={key}

@@ -60,11 +60,15 @@ export default function WorkoutDetailScreen() {
 
   const {
     prompt: draftPrompt,
+    promptError: draftPromptError,
+    readError: draftReadError,
     busy: draftBusy,
     openEditWorkout,
     handleContinue,
     handleDiscardAndStartFresh,
     handleDismiss,
+    handleRetryReadError,
+    handleDismissReadError,
   } = useWorkoutDraftPrompt();
 
   const loadDetail = useCallback(async () => {
@@ -496,12 +500,13 @@ export default function WorkoutDetailScreen() {
         </View>
       </ScrollView>
 
-      {/* Edit Draft Prompt Modal (RN-78 / E4-46..E4-51) */}
+      {/* Edit Draft Prompt Modal (RN-78 / E4-46..E4-51 / B-16) */}
       <DialogModal
         visible={draftPrompt?.mode === 'edit'}
         cardTitle="RASCUNHO DA EDIÇÃO"
         title="Continuar edição?"
         message={`Você tem alterações não salvas em "${detail.routine.name}". Deseja continuar de onde parou ou descartar o rascunho?`}
+        error={draftPromptError}
         onDismiss={handleDismiss}
         actions={[
           {
@@ -511,12 +516,38 @@ export default function WorkoutDetailScreen() {
             onPress: handleContinue,
           },
           {
-            label: 'DESCARTAR',
+            label: draftBusy ? 'DESCARTANDO...' : 'DESCARTAR',
             variant: 'danger',
             disabled: draftBusy,
             onPress: () => {
               handleDiscardAndStartFresh().catch(() => {});
             },
+          },
+        ]}
+      />
+
+      {/* Edit Draft Read Error Modal (B-15) */}
+      <DialogModal
+        visible={draftReadError?.mode === 'edit'}
+        cardTitle="ERRO AO LER RASCUNHO"
+        title="Não foi possível abrir a edição"
+        message={
+          draftReadError?.message ??
+          'Não foi possível verificar o rascunho de edição deste treino. Nenhum dado foi apagado.'
+        }
+        onDismiss={handleDismissReadError}
+        actions={[
+          {
+            label: draftBusy ? 'TENTANDO...' : 'TENTAR NOVAMENTE',
+            variant: 'primary',
+            disabled: draftBusy,
+            onPress: handleRetryReadError,
+          },
+          {
+            label: 'FECHAR',
+            variant: 'secondary',
+            disabled: draftBusy,
+            onPress: handleDismissReadError,
           },
         ]}
       />

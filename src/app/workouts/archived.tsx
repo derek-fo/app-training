@@ -20,6 +20,7 @@ import {
 import { routineRepository } from '@/db/repositories';
 import { MUSCLE_GROUP_LABEL } from '@/features/exercises/labels';
 import type { RoutineSummary } from '@/features/workouts/types';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 export default function ArchivedWorkoutsScreen() {
@@ -29,6 +30,7 @@ export default function ArchivedWorkoutsScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const restoringRef = useRef(false);
+  const { runNavigation } = useNavigationLock();
 
   const loadArchived = useCallback(async () => {
     try {
@@ -137,10 +139,12 @@ export default function ArchivedWorkoutsScreen() {
                 <View className="gap-3">
                   <Pressable
                     onPress={() =>
-                      router.push({
-                        pathname: '/workouts/[id]',
-                        params: { id: item.routine.id },
-                      })
+                      runNavigation(() =>
+                        router.push({
+                          pathname: '/workouts/[id]',
+                          params: { id: item.routine.id },
+                        }),
+                      )
                     }
                     accessibilityRole="button"
                     className="flex-row items-center justify-between gap-2 active:opacity-80"

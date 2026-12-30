@@ -35,10 +35,12 @@ import {
   EXERCISE_TYPE_LABEL,
   MUSCLE_GROUP_LABEL,
 } from '@/features/exercises/labels';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 export default function ExerciseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { runNavigation } = useNavigationLock();
   const [exercise, setExercise] = useState<ExerciseRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -408,10 +410,12 @@ export default function ExerciseDetailScreen() {
                   disabled={busy}
                   icon={<Edit3 size={16} color={COLORS.text} />}
                   onPress={() =>
-                    router.push({
-                      pathname: '/exercises/form',
-                      params: { id: exercise.id },
-                    })
+                    runNavigation(() =>
+                      router.push({
+                        pathname: '/exercises/form',
+                        params: { id: exercise.id },
+                      }),
+                    )
                   }
                 />
                 <Button

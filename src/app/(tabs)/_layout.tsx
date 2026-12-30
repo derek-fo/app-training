@@ -44,7 +44,7 @@ export default function TabsLayout() {
           backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
-          height: 60 + bottomInset,
+          height: 66 + bottomInset,
           paddingTop: 6,
           paddingBottom: bottomInset,
         },
@@ -52,16 +52,20 @@ export default function TabsLayout() {
           minHeight: 48,
           paddingVertical: 2,
           justifyContent: 'center',
+          alignItems: 'center',
         },
         tabBarIconStyle: {
-          marginBottom: 3,
+          height: 28,
+          flex: 0,
+          marginBottom: 4,
         },
         tabBarLabelStyle: {
           fontFamily: FONTS.display,
           fontSize: 10,
-          lineHeight: 13,
-          letterSpacing: 0.9,
+          lineHeight: 14,
+          letterSpacing: 0.8,
           textTransform: 'uppercase',
+          paddingBottom: 1,
         },
       }}
     >

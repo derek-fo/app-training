@@ -35,6 +35,7 @@ import { exerciseRepository, routineRepository } from '@/db/repositories';
 import { MUSCLE_GROUP_LABEL } from '@/features/exercises/labels';
 import type { RoutineSummary } from '@/features/workouts/types';
 import { useWorkoutDraftPrompt } from '@/features/workouts/useWorkoutDraftPrompt';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 export default function WorkoutsScreen() {
@@ -51,13 +52,19 @@ export default function WorkoutsScreen() {
   const savingOrderRef = useRef(false);
   const pendingOrderRef = useRef<RoutineSummary[] | null>(null);
 
+  const { runNavigation } = useNavigationLock();
+
   const {
     prompt,
+    promptError,
+    readError,
     busy: draftBusy,
     openNewWorkout,
     handleContinue,
     handleDiscardAndStartFresh,
     handleDismiss,
+    handleRetryReadError,
+    handleDismissReadError,
   } = useWorkoutDraftPrompt();
 
   const loadData = useCallback(async () => {
@@ -127,7 +134,9 @@ export default function WorkoutsScreen() {
               title="Treinos"
               rightSlot={
                 <Pressable
-                  onPress={() => router.push('/workouts/archived')}
+                  onPress={() =>
+                    runNavigation(() => router.push('/workouts/archived'))
+                  }
                   accessibilityRole="button"
                   className="min-h-[44px] px-3 bg-surface-elevated border border-border flex-row items-center gap-1.5 active:opacity-75"
                 >
@@ -240,10 +249,12 @@ export default function WorkoutsScreen() {
                               {/* Clickable body -> Routine Detail */}
                               <Pressable
                                 onPress={() =>
-                                  router.push({
-                                    pathname: '/workouts/[id]',
-                                    params: { id: summary.routine.id },
-                                  })
+                                  runNavigation(() =>
+                                    router.push({
+                                      pathname: '/workouts/[id]',
+                                      params: { id: summary.routine.id },
+                                    }),
+                                  )
                                 }
                                 accessibilityRole="button"
                                 className="flex-row items-center gap-3 active:opacity-80"
@@ -348,7 +359,9 @@ export default function WorkoutsScreen() {
               {/* Exercises Catalog Highlight Block (Etapa 3) */}
               <FadeSlideIn delay={90}>
                 <Pressable
-                  onPress={() => router.push('/exercises')}
+                  onPress={() =>
+                    runNavigation(() => router.push('/exercises'))
+                  }
                   accessibilityRole="button"
                   className="active:opacity-90"
                 >
@@ -401,12 +414,13 @@ export default function WorkoutsScreen() {
         </View>
       </ScrollView>
 
-      {/* New Workout Draft Prompt (RN-69 / E4-28..E4-32 / E4-38) */}
+      {/* New Workout Draft Prompt (RN-69 / E4-28..E4-32 / E4-38 / B-16) */}
       <DialogModal
         visible={prompt?.mode === 'new'}
         cardTitle="RASCUNHO ENCONTRADO"
         title="Continuar treino?"
         message="Você tem um treino que não foi finalizado. Deseja continuar de onde parou ou começar do zero?"
+        error={promptError}
         onDismiss={handleDismiss}
         actions={[
           {
@@ -416,12 +430,38 @@ export default function WorkoutsScreen() {
             onPress: handleContinue,
           },
           {
-            label: 'COMEÇAR DO ZERO',
+            label: draftBusy ? 'DESCARTANDO...' : 'COMEÇAR DO ZERO',
             variant: 'danger',
             disabled: draftBusy,
             onPress: () => {
               handleDiscardAndStartFresh().catch(() => {});
             },
+          },
+        ]}
+      />
+
+      {/* Draft Read Error Modal (B-15) */}
+      <DialogModal
+        visible={readError?.mode === 'new'}
+        cardTitle="ERRO AO LER RASCUNHO"
+        title="Não foi possível abrir o rascunho"
+        message={
+          readError?.message ??
+          'Não foi possível verificar se existe um rascunho salvo. Nenhum dado foi apagado.'
+        }
+        onDismiss={handleDismissReadError}
+        actions={[
+          {
+            label: draftBusy ? 'TENTANDO...' : 'TENTAR NOVAMENTE',
+            variant: 'primary',
+            disabled: draftBusy,
+            onPress: handleRetryReadError,
+          },
+          {
+            label: 'FECHAR',
+            variant: 'secondary',
+            disabled: draftBusy,
+            onPress: handleDismissReadError,
           },
         ]}
       />

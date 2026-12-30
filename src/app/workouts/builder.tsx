@@ -39,7 +39,10 @@ import {
   SectionTitle,
   TextField,
 } from '@/components/ui';
-import { DraggableOrderList } from '@/components/workouts/DraggableOrderList';
+import {
+  DraggableOrderList,
+  type DraggableItemControls,
+} from '@/components/workouts/DraggableOrderList';
 import { ExerciseBuilderCard } from '@/components/workouts/ExerciseBuilderCard';
 import {
   exerciseRepository,
@@ -70,7 +73,6 @@ import {
   createDraftExerciseItem,
   createEmptyDraftSet,
   formatRestSeconds,
-  getAppearanceLabels,
   isNewWorkoutDirty,
   parseRestSeconds,
   reconcileDraftWithExercises,
@@ -79,6 +81,7 @@ import {
   validateWorkoutDraft,
   type WorkoutValidationErrors,
 } from '@/features/workouts/validation';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 const STEPS: { id: WorkoutBuilderStep; number: string; label: string }[] = [
@@ -88,11 +91,28 @@ const STEPS: { id: WorkoutBuilderStep; number: string; label: string }[] = [
   { id: 'name', number: '04', label: 'Nome' },
 ];
 
+function rebuildValidationSummary(
+  errors: WorkoutValidationErrors,
+): WorkoutValidationErrors | null {
+  const summary: string[] = [];
+  if (errors.name) summary.push(errors.name);
+  if (errors.exercises) summary.push(errors.exercises);
+  for (const msg of Object.values(errors.itemErrors)) {
+    summary.push(msg);
+  }
+  if (summary.length === 0) return null;
+  return {
+    ...errors,
+    summary,
+  };
+}
+
 export default function WorkoutBuilderScreen() {
   const { routineId, resumeDraft } = useLocalSearchParams<{
     routineId?: string;
     resumeDraft?: string;
   }>();
+  const { runNavigation } = useNavigationLock();
 
   const isEditing = Boolean(routineId);
   const draftKey = routineId
@@ -120,6 +140,7 @@ export default function WorkoutBuilderScreen() {
   );
   const [removedDraftNames, setRemovedDraftNames] = useState<string[]>([]);
   const [repeatNotice, setRepeatNotice] = useState<string | null>(null);
+  const [draftSaveError, setDraftSaveError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] =
     useState<WorkoutValidationErrors | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -138,8 +159,13 @@ export default function WorkoutBuilderScreen() {
   const submittingRef = useRef(false);
   const discardingRef = useRef(false);
   const exitingOrSavedRef = useRef(false);
+  // B-15: esta tela só pode apagar automaticamente um rascunho que ela carregou ou criou
+  const ownsDraftRef = useRef(false);
   const pendingRepeatRef = useRef<(() => void) | null>(null);
   const draftTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stepScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(
+    null,
+  );
 
   const allExercisesById = useMemo(() => {
     const map = new Map<string, ExerciseRecord>();
@@ -162,7 +188,33 @@ export default function WorkoutBuilderScreen() {
     return map;
   }, [items]);
 
-  const appearanceLabels = useMemo(() => getAppearanceLabels(items), [items]);
+  const appearanceStructureKey = items
+    .map((item) => `${item.clientId}:${item.exerciseId}`)
+    .join('|');
+
+  const appearanceCounts = useMemo(() => {
+    const pairs = appearanceStructureKey
+      ? appearanceStructureKey.split('|').map((entry) => entry.split(':'))
+      : [];
+    const totals = new Map<string, number>();
+    for (const [, exerciseId] of pairs) {
+      totals.set(exerciseId, (totals.get(exerciseId) ?? 0) + 1);
+    }
+    const seen = new Map<string, number>();
+    const map = new Map<
+      string,
+      { occurrenceIndex: number; totalOccurrences: number }
+    >();
+    for (const [clientId, exerciseId] of pairs) {
+      const occ = (seen.get(exerciseId) ?? 0) + 1;
+      seen.set(exerciseId, occ);
+      map.set(clientId, {
+        occurrenceIndex: occ,
+        totalOccurrences: totals.get(exerciseId) ?? 1,
+      });
+    }
+    return map;
+  }, [appearanceStructureKey]);
 
   const isDirty = useMemo(() => {
     if (!hydrated) return false;
@@ -178,6 +230,8 @@ export default function WorkoutBuilderScreen() {
     payload: { selectedGroups, name, items } as RoutineDraftPayload,
     draftKey,
     routineId: routineId ?? null,
+    defaultRestSeconds,
+    allExercisesById,
   });
 
   useEffect(() => {
@@ -187,12 +241,25 @@ export default function WorkoutBuilderScreen() {
       payload: { selectedGroups, name, items },
       draftKey,
       routineId: routineId ?? null,
+      defaultRestSeconds,
+      allExercisesById,
     };
-  }, [draftKey, isDirty, items, name, routineId, selectedGroups, step]);
+  }, [
+    allExercisesById,
+    defaultRestSeconds,
+    draftKey,
+    isDirty,
+    items,
+    name,
+    routineId,
+    selectedGroups,
+    step,
+  ]);
 
   // Initial load: exercises, settings, saved routine (if editing), and draft (if resuming)
   useEffect(() => {
     let active = true;
+    ownsDraftRef.current = false;
 
     (async () => {
       try {
@@ -231,6 +298,7 @@ export default function WorkoutBuilderScreen() {
           setBaselineSignature(initialBaseline);
 
           if (savedDraft) {
+            ownsDraftRef.current = true;
             const reconciled = reconcileDraftWithExercises(
               savedDraft.payload,
               exercisesMap,
@@ -248,6 +316,7 @@ export default function WorkoutBuilderScreen() {
             setRemovedDraftNames([]);
           }
         } else if (savedDraft) {
+          ownsDraftRef.current = true;
           const reconciled = reconcileDraftWithExercises(
             savedDraft.payload,
             exercisesMap,
@@ -323,7 +392,7 @@ export default function WorkoutBuilderScreen() {
 
   const visibleDuplicateName = name.trim() ? duplicateRoutineName : null;
 
-  // Persist or clear draft immediately
+  // Persist or clear draft immediately (B-15: only delete drafts owned by this session)
   const flushDraft = useCallback(async () => {
     if (!hydrated || exitingOrSavedRef.current) return;
     if (draftTimerRef.current) {
@@ -340,11 +409,19 @@ export default function WorkoutBuilderScreen() {
           currentStep: current.step,
           payload: current.payload,
         });
-      } else {
+        ownsDraftRef.current = true;
+        setDraftSaveError(null);
+      } else if (ownsDraftRef.current) {
         await routineDraftRepository.deleteDraft(current.draftKey);
+        ownsDraftRef.current = false;
+        setDraftSaveError(null);
       }
     } catch {
-      // Draft persistence error should not interrupt editing
+      if (current.isDirty) {
+        setDraftSaveError(
+          'Não foi possível salvar o rascunho automaticamente. Seus dados continuam nesta tela.',
+        );
+      }
     }
   }, [hydrated]);
 
@@ -405,6 +482,16 @@ export default function WorkoutBuilderScreen() {
     };
   }, [flushDraft]);
 
+  // Keep active step visible on narrow screens (B-19)
+  useEffect(() => {
+    if (!stepScrollRef.current) return;
+    if (step === 'groups') {
+      stepScrollRef.current.scrollTo({ x: 0, animated: true });
+    } else if (step === 'name') {
+      stepScrollRef.current.scrollToEnd({ animated: true });
+    }
+  }, [step]);
+
   // Intercept screen removal (Android hardware back, iOS swipe back, browser back) for RN-61
   const disablePrevention = usePreventRemove(isDirty && !allowExit, ({ repeat }) => {
     pendingRepeatRef.current = repeat;
@@ -424,7 +511,11 @@ export default function WorkoutBuilderScreen() {
       exitingOrSavedRef.current = true;
       setAllowExit(true);
       disablePrevention();
-      routineDraftRepository.deleteDraft(draftKey).catch(() => {});
+      // B-15: só apaga rascunho se esta sessão tiver carregado/criado um
+      if (ownsDraftRef.current) {
+        ownsDraftRef.current = false;
+        routineDraftRepository.deleteDraft(draftKey).catch(() => {});
+      }
       navigateAway();
       return;
     }
@@ -446,6 +537,7 @@ export default function WorkoutBuilderScreen() {
 
     try {
       await routineDraftRepository.deleteDraft(draftKey);
+      ownsDraftRef.current = false;
     } catch {
       // Proceed exiting even if draft cleanup fails
     }
@@ -474,24 +566,34 @@ export default function WorkoutBuilderScreen() {
   );
 
   // Step 1: Toggle muscle group filter
-  const handleToggleGroup = (group: MuscleGroup) => {
+  const handleToggleGroup = useCallback((group: MuscleGroup) => {
     setSelectedGroups((prev) =>
       prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group],
     );
-  };
+  }, []);
 
   // Step 2: Toggle exercise in selection list (RN-72, RN-79, E4-40, E4-53, E4-54, E4-55)
-  const handleToggleExercise = (exercise: ExerciseRecord) => {
-    setValidationErrors(null);
-    const currentCount = exerciseCountById.get(exercise.id) ?? 0;
+  const handleToggleExercise = useCallback((exercise: ExerciseRecord) => {
+    setValidationErrors((prev) => {
+      if (!prev || !prev.exercises) return prev;
+      return rebuildValidationSummary({ ...prev, exercises: undefined });
+    });
+
+    const currentItems = latestStateRef.current.payload.items;
+    const currentCount = currentItems.filter(
+      (item) => item.exerciseId === exercise.id,
+    ).length;
 
     if (currentCount === 0) {
-      const nextItem = createDraftExerciseItem(exercise, defaultRestSeconds);
+      const nextItem = createDraftExerciseItem(
+        exercise,
+        latestStateRef.current.defaultRestSeconds,
+      );
       setItems((prev) => [...prev, nextItem]);
       return;
     }
 
-    const check = shouldConfirmDeselectExercise(items, exercise.id);
+    const check = shouldConfirmDeselectExercise(currentItems, exercise.id);
     if (!check.confirm) {
       setItems((prev) => prev.filter((item) => item.exerciseId !== exercise.id));
       return;
@@ -502,99 +604,171 @@ export default function WorkoutBuilderScreen() {
       count: check.count,
       hasFilledValues: check.hasFilledValues,
     });
-  };
+  }, []);
 
-  const handleConfirmDeselect = () => {
+  const handleConfirmDeselect = useCallback(() => {
     if (!deselectConfirm) return;
     const targetId = deselectConfirm.exercise.id;
     setItems((prev) => prev.filter((item) => item.exerciseId !== targetId));
+    setValidationErrors(null);
     setDeselectConfirm(null);
-  };
+  }, [deselectConfirm]);
 
-  // Step 3: Exercise appearance actions
-  const updateItem = (
-    clientId: string,
-    updater: (item: DraftExerciseItem) => DraftExerciseItem,
-  ) => {
+  // Step 3: Stable exercise appearance actions (B-17 + memoized card perf)
+  const clearItemValidationError = useCallback((clientId: string) => {
     setValidationErrors((prev) => {
       if (!prev || !prev.itemErrors[clientId]) return prev;
       const nextItemErrors = { ...prev.itemErrors };
       delete nextItemErrors[clientId];
-      return { ...prev, itemErrors: nextItemErrors };
+      return rebuildValidationSummary({ ...prev, itemErrors: nextItemErrors });
     });
-    setItems((prev) =>
-      prev.map((item) => (item.clientId === clientId ? updater(item) : item)),
-    );
-  };
+  }, []);
 
-  const handleChangeRestText = (clientId: string, text: string) => {
-    updateItem(clientId, (item) => ({ ...item, restSecondsText: text }));
-  };
+  const updateItem = useCallback(
+    (
+      clientId: string,
+      updater: (item: DraftExerciseItem) => DraftExerciseItem,
+    ) => {
+      clearItemValidationError(clientId);
+      setItems((prev) =>
+        prev.map((item) => (item.clientId === clientId ? updater(item) : item)),
+      );
+    },
+    [clearItemValidationError],
+  );
 
-  const handleStepRest = (clientId: string, deltaSeconds: number) => {
-    updateItem(clientId, (item) => {
-      const parsed = parseRestSeconds(item.restSecondsText);
-      const base = parsed.ok ? parsed.value : defaultRestSeconds;
-      const next = Math.max(0, base + deltaSeconds);
-      return { ...item, restSecondsText: String(next) };
-    });
-  };
+  const handleChangeRestText = useCallback(
+    (clientId: string, text: string) => {
+      updateItem(clientId, (item) => ({ ...item, restSecondsText: text }));
+    },
+    [updateItem],
+  );
 
-  const handleAddSet = (clientId: string) => {
-    updateItem(clientId, (item) => ({
-      ...item,
-      sets: [...item.sets, createEmptyDraftSet('working')],
-    }));
-  };
+  const handleStepRest = useCallback(
+    (clientId: string, deltaSeconds: number) => {
+      updateItem(clientId, (item) => {
+        const parsed = parseRestSeconds(item.restSecondsText);
+        const base = parsed.ok
+          ? parsed.value
+          : latestStateRef.current.defaultRestSeconds;
+        const next = Math.max(0, base + deltaSeconds);
+        return { ...item, restSecondsText: String(next) };
+      });
+    },
+    [updateItem],
+  );
 
-  const handleRemoveSet = (clientId: string, setClientId: string) => {
-    updateItem(clientId, (item) => ({
-      ...item,
-      sets: item.sets.filter((s) => s.clientId !== setClientId),
-    }));
-  };
+  const handleAddSet = useCallback(
+    (clientId: string) => {
+      updateItem(clientId, (item) => ({
+        ...item,
+        sets: [...item.sets, createEmptyDraftSet('working')],
+      }));
+    },
+    [updateItem],
+  );
 
-  const handleToggleSetKind = (
-    clientId: string,
-    setClientId: string,
-    nextKind: SetKind,
-  ) => {
-    updateItem(clientId, (item) => ({
-      ...item,
-      sets: item.sets.map((s) =>
-        s.clientId === setClientId ? { ...s, setKind: nextKind } : s,
-      ),
-    }));
-  };
+  const handleRemoveSet = useCallback(
+    (clientId: string, setClientId: string) => {
+      updateItem(clientId, (item) => ({
+        ...item,
+        sets: item.sets.filter((s) => s.clientId !== setClientId),
+      }));
+    },
+    [updateItem],
+  );
 
-  const handleUpdateSetField = (
-    clientId: string,
-    setClientId: string,
-    field: 'weightText' | 'repsText' | 'durationText',
-    value: string,
-  ) => {
-    updateItem(clientId, (item) => ({
-      ...item,
-      sets: item.sets.map((s) =>
-        s.clientId === setClientId ? { ...s, [field]: value } : s,
-      ),
-    }));
-  };
+  const handleToggleSetKind = useCallback(
+    (clientId: string, setClientId: string, nextKind: SetKind) => {
+      updateItem(clientId, (item) => ({
+        ...item,
+        sets: item.sets.map((s) =>
+          s.clientId === setClientId ? { ...s, setKind: nextKind } : s,
+        ),
+      }));
+    },
+    [updateItem],
+  );
 
-  const handleRepeatExercise = (exerciseId: string) => {
-    const exercise = allExercisesById.get(exerciseId);
+  const handleUpdateSetField = useCallback(
+    (
+      clientId: string,
+      setClientId: string,
+      field: 'weightText' | 'repsText' | 'durationText',
+      value: string,
+    ) => {
+      updateItem(clientId, (item) => ({
+        ...item,
+        sets: item.sets.map((s) =>
+          s.clientId === setClientId ? { ...s, [field]: value } : s,
+        ),
+      }));
+    },
+    [updateItem],
+  );
+
+  const handleRepeatExercise = useCallback((exerciseId: string) => {
+    const exercise = latestStateRef.current.allExercisesById.get(exerciseId);
     if (!exercise || exercise.archived) return;
-    const newItem = createDraftExerciseItem(exercise, defaultRestSeconds);
+    const newItem = createDraftExerciseItem(
+      exercise,
+      latestStateRef.current.defaultRestSeconds,
+    );
     setItems((prev) => [...prev, newItem]);
     setRepeatNotice(
       `"${exercise.name}" adicionado novamente no fim do treino.`,
     );
-  };
+  }, []);
 
-  const handleRemoveAppearance = (clientId: string) => {
+  const handleRemoveAppearance = useCallback((clientId: string) => {
     setItems((prev) => prev.filter((item) => item.clientId !== clientId));
-    setValidationErrors(null);
-  };
+    setValidationErrors((prev) => {
+      if (!prev) return null;
+      const nextItemErrors = { ...prev.itemErrors };
+      delete nextItemErrors[clientId];
+      return rebuildValidationSummary({ ...prev, itemErrors: nextItemErrors });
+    });
+  }, []);
+
+  const keyExtractor = useCallback((item: DraftExerciseItem) => item.clientId, []);
+
+  const renderExerciseCard = useCallback(
+    (item: DraftExerciseItem, controls: DraggableItemControls) => {
+      const labelInfo = appearanceCounts.get(item.clientId);
+      return (
+        <ExerciseBuilderCard
+          item={item}
+          exercise={allExercisesById.get(item.exerciseId)}
+          position={controls.index}
+          occurrenceIndex={labelInfo?.occurrenceIndex ?? 1}
+          totalOccurrences={labelInfo?.totalOccurrences ?? 1}
+          error={validationErrors?.itemErrors[item.clientId]}
+          dragControls={controls}
+          onChangeRestText={handleChangeRestText}
+          onStepRest={handleStepRest}
+          onAddSet={handleAddSet}
+          onRemoveSet={handleRemoveSet}
+          onToggleSetKind={handleToggleSetKind}
+          onUpdateSetField={handleUpdateSetField}
+          onRepeatExercise={handleRepeatExercise}
+          onRemoveAppearance={handleRemoveAppearance}
+        />
+      );
+    },
+    [
+      allExercisesById,
+      appearanceCounts,
+      handleAddSet,
+      handleChangeRestText,
+      handleRemoveAppearance,
+      handleRemoveSet,
+      handleRepeatExercise,
+      handleStepRest,
+      handleToggleSetKind,
+      handleUpdateSetField,
+      validationErrors,
+    ],
+  );
 
   // Step 4: Save routine (RN-62, RN-24, RN-21, RN-69, RN-78)
   const handleSave = async () => {
@@ -623,6 +797,7 @@ export default function WorkoutBuilderScreen() {
         await routineRepository.saveNew(result.data);
       }
 
+      ownsDraftRef.current = false;
       exitingOrSavedRef.current = true;
       setAllowExit(true);
       disablePrevention();
@@ -703,16 +878,17 @@ export default function WorkoutBuilderScreen() {
             />
           </View>
 
-          {/* 4-Step Bar (scrolls horizontally if needed on 320px / large font) */}
+          {/* 4-Step Bar (B-19: no truncation of EXERCÍCIOS; scrolls smoothly to 04 on 320px/large font) */}
           <View className="border-b border-border bg-surface">
             <ScrollView
+              ref={stepScrollRef}
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{
-                flexGrow: 1,
-                paddingHorizontal: 12,
+                paddingHorizontal: 10,
                 paddingVertical: 8,
                 gap: 6,
+                alignItems: 'stretch',
               }}
             >
               {STEPS.map((s) => {
@@ -723,23 +899,21 @@ export default function WorkoutBuilderScreen() {
                     onPress={() => handleStepChange(s.id)}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: active }}
-                    className={`flex-1 min-w-[76px] min-h-[44px] px-2.5 py-1.5 items-center justify-center border active:opacity-80 ${
+                    className={`shrink-0 min-h-[44px] px-3 py-1.5 items-center justify-center border active:opacity-80 ${
                       active
                         ? 'bg-amber border-amber-light'
                         : 'bg-surface-elevated border-border'
                     }`}
                   >
                     <Text
-                      numberOfLines={1}
-                      className={`font-mono-bold text-[10px] tracking-[0.8px] uppercase ${
+                      className={`font-mono-bold text-[10px] tracking-[0.6px] uppercase ${
                         active ? 'text-text-on-amber/80' : 'text-text-secondary'
                       }`}
                     >
                       {s.number}
                     </Text>
                     <Text
-                      numberOfLines={1}
-                      className={`font-display-semi text-[11px] tracking-[0.7px] uppercase ${
+                      className={`font-display-semi text-[11px] tracking-[0.5px] uppercase ${
                         active ? 'text-text-on-amber' : 'text-text'
                       }`}
                     >
@@ -750,6 +924,37 @@ export default function WorkoutBuilderScreen() {
               })}
             </ScrollView>
           </View>
+
+          {/* Discreet draft auto-save warning */}
+          {draftSaveError && (
+            <View className="px-4 pt-2.5">
+              <View className="bg-surface-elevated border border-amber/70 px-3 py-2 flex-row items-center gap-2">
+                <AlertTriangle size={14} color={COLORS.amber} />
+                <Text className="font-sans text-[12px] leading-[16px] text-amber-light flex-1">
+                  {draftSaveError}
+                </Text>
+                <Pressable
+                  onPress={() => {
+                    flushDraft().catch(() => {});
+                  }}
+                  accessibilityRole="button"
+                  className="min-h-[32px] px-2 justify-center border border-amber/60 active:opacity-75"
+                >
+                  <Text className="font-display-semi text-[10px] tracking-[0.6px] text-amber-light uppercase">
+                    TENTAR
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setDraftSaveError(null)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Fechar aviso de rascunho"
+                  className="min-w-[32px] min-h-[32px] items-center justify-center -mr-1"
+                >
+                  <X size={14} color={COLORS.textSecondary} />
+                </Pressable>
+              </View>
+            </View>
+          )}
 
           {/* Draft reconciliation notice when deleted custom exercise was removed (E4-37) */}
           {removedDraftNames.length > 0 && (
@@ -859,10 +1064,12 @@ export default function WorkoutBuilderScreen() {
                 onPressExercise={handleToggleExercise}
                 isItemSelected={(ex) => (exerciseCountById.get(ex.id) ?? 0) > 0}
                 onCreateExercise={(initialName) =>
-                  router.push({
-                    pathname: '/exercises/form',
-                    params: initialName ? { initialName } : {},
-                  })
+                  runNavigation(() =>
+                    router.push({
+                      pathname: '/exercises/form',
+                      params: initialName ? { initialName } : {},
+                    }),
+                  )
                 }
                 renderRightAccessory={(ex) => {
                   const count = exerciseCountById.get(ex.id) ?? 0;
@@ -905,7 +1112,9 @@ export default function WorkoutBuilderScreen() {
                       />
 
                       <Pressable
-                        onPress={() => router.push('/exercises/form')}
+                        onPress={() =>
+                          runNavigation(() => router.push('/exercises/form'))
+                        }
                         accessibilityRole="button"
                         className="min-h-[44px] px-3 bg-surface-elevated border border-border flex-row items-center gap-1.5 active:opacity-80"
                       >
@@ -969,55 +1178,11 @@ export default function WorkoutBuilderScreen() {
                 <>
                   <DraggableOrderList
                     items={items}
-                    keyExtractor={(item) => item.clientId}
+                    keyExtractor={keyExtractor}
                     onReorderChange={setItems}
                     onDraggingChange={setIsDraggingExercise}
                     gap={14}
-                    renderItem={(item, controls) => {
-                      const labelInfo = appearanceLabels.get(item.clientId);
-                      return (
-                        <ExerciseBuilderCard
-                          item={item}
-                          exercise={allExercisesById.get(item.exerciseId)}
-                          position={controls.index}
-                          occurrenceIndex={labelInfo?.occurrenceIndex ?? 1}
-                          totalOccurrences={labelInfo?.totalOccurrences ?? 1}
-                          error={validationErrors?.itemErrors[item.clientId]}
-                          dragControls={controls}
-                          onChangeRestText={(text) =>
-                            handleChangeRestText(item.clientId, text)
-                          }
-                          onStepRest={(delta) =>
-                            handleStepRest(item.clientId, delta)
-                          }
-                          onAddSet={() => handleAddSet(item.clientId)}
-                          onRemoveSet={(setClientId) =>
-                            handleRemoveSet(item.clientId, setClientId)
-                          }
-                          onToggleSetKind={(setClientId, nextKind) =>
-                            handleToggleSetKind(
-                              item.clientId,
-                              setClientId,
-                              nextKind,
-                            )
-                          }
-                          onUpdateSetField={(setClientId, field, value) =>
-                            handleUpdateSetField(
-                              item.clientId,
-                              setClientId,
-                              field,
-                              value,
-                            )
-                          }
-                          onRepeatExercise={() =>
-                            handleRepeatExercise(item.exerciseId)
-                          }
-                          onRemoveAppearance={() =>
-                            handleRemoveAppearance(item.clientId)
-                          }
-                        />
-                      );
-                    }}
+                    renderItem={renderExerciseCard}
                   />
 
                   <Button
@@ -1058,7 +1223,12 @@ export default function WorkoutBuilderScreen() {
                       setName(value);
                       if (validationErrors?.name) {
                         setValidationErrors((prev) =>
-                          prev ? { ...prev, name: undefined } : null,
+                          prev
+                            ? rebuildValidationSummary({
+                                ...prev,
+                                name: undefined,
+                              })
+                            : null,
                         );
                       }
                     }}
@@ -1078,7 +1248,7 @@ export default function WorkoutBuilderScreen() {
                 </View>
               </FramedCard>
 
-              {/* Validation summary if anything is missing (E4-15 / E4-20) */}
+              {/* Validation summary if anything is missing (E4-15 / E4-20 / B-17) */}
               {validationErrors && validationErrors.summary.length > 0 && (
                 <FramedCard title="FALTA CORRIGIR">
                   <View className="gap-3">
@@ -1145,7 +1315,7 @@ export default function WorkoutBuilderScreen() {
                   <View>
                     {items.map((item, idx) => {
                       const ex = allExercisesById.get(item.exerciseId);
-                      const labelInfo = appearanceLabels.get(item.clientId);
+                      const labelInfo = appearanceCounts.get(item.clientId);
                       const workingCount = item.sets.filter(
                         (s) => s.setKind === 'working',
                       ).length;

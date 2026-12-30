@@ -24,6 +24,7 @@ interface DialogModalProps {
   cardTitle?: string;
   title: string;
   message: string;
+  error?: string | null;
   actions: DialogAction[];
   dismissible?: boolean;
   onDismiss?: () => void;
@@ -34,6 +35,7 @@ export function DialogModal({
   cardTitle = 'CONFIRMAÇÃO',
   title,
   message,
+  error,
   actions,
   dismissible = true,
   onDismiss,
@@ -122,6 +124,14 @@ export function DialogModal({
                     {message}
                   </Text>
                 </View>
+
+                {error ? (
+                  <View className="bg-surface-elevated border border-error px-3 py-2.5">
+                    <Text className="font-sans text-[13px] leading-[19px] text-error">
+                      {error}
+                    </Text>
+                  </View>
+                ) : null}
 
                 <View className="gap-2.5 pt-1">
                   {actions.map((action, index) => (

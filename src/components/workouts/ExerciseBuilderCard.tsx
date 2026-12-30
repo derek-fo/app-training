@@ -34,21 +34,28 @@ interface ExerciseBuilderCardProps {
   totalOccurrences: number;
   error?: string;
   dragControls: DraggableItemControls;
-  onChangeRestText: (text: string) => void;
-  onStepRest: (deltaSeconds: number) => void;
-  onAddSet: () => void;
-  onRemoveSet: (setClientId: string) => void;
-  onToggleSetKind: (setClientId: string, nextKind: SetKind) => void;
+  onChangeRestText: (clientId: string, text: string) => void;
+  onStepRest: (clientId: string, deltaSeconds: number) => void;
+  onAddSet: (clientId: string) => void;
+  onRemoveSet: (clientId: string, setClientId: string) => void;
+  onToggleSetKind: (
+    clientId: string,
+    setClientId: string,
+    nextKind: SetKind,
+  ) => void;
   onUpdateSetField: (
+    clientId: string,
     setClientId: string,
     field: 'weightText' | 'repsText' | 'durationText',
     value: string,
   ) => void;
-  onRepeatExercise: () => void;
-  onRemoveAppearance: () => void;
+  onRepeatExercise: (exerciseId: string) => void;
+  onRemoveAppearance: (clientId: string) => void;
 }
 
-export function ExerciseBuilderCard({
+const INPUT_FLEX_STYLE = { flex: 1, minWidth: 0 } as const;
+
+function ExerciseBuilderCardComponent({
   item,
   exercise,
   position,
@@ -178,7 +185,7 @@ export function ExerciseBuilderCard({
           </View>
 
           <Pressable
-            onPress={onRemoveAppearance}
+            onPress={() => onRemoveAppearance(item.clientId)}
             accessibilityRole="button"
             accessibilityLabel={`Remover ${exerciseName}`}
             className="min-h-[44px] px-3 flex-row items-center gap-1.5 bg-surface-elevated border border-error/60 active:opacity-75"
@@ -210,7 +217,7 @@ export function ExerciseBuilderCard({
           </View>
         )}
 
-        {/* Rest timer control (RN-28 / E4-07) */}
+        {/* Rest timer control (RN-28 / E4-07 / B-20) */}
         <View className="gap-1.5 bg-bg/60 border border-border p-2.5">
           <View className="flex-row flex-wrap items-center justify-between gap-1">
             <View className="flex-row items-center gap-1.5">
@@ -226,36 +233,37 @@ export function ExerciseBuilderCard({
             ) : null}
           </View>
 
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center gap-2 min-w-0">
             <Pressable
-              onPress={() => onStepRest(-15)}
+              onPress={() => onStepRest(item.clientId, -15)}
               accessibilityRole="button"
               accessibilityLabel={`Diminuir descanso de ${exerciseName}`}
-              className="min-w-[48px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center active:opacity-75"
+              className="shrink-0 min-w-[44px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center active:opacity-75"
             >
               <Minus size={15} color={COLORS.text} />
             </Pressable>
 
-            <View className="flex-1 bg-surface-elevated border border-border px-3 min-h-[44px] flex-row items-center">
+            <View className="flex-1 min-w-0 overflow-hidden bg-surface-elevated border border-border px-2.5 min-h-[44px] flex-row items-center">
               <TextInput
                 value={item.restSecondsText}
-                onChangeText={onChangeRestText}
+                onChangeText={(text) => onChangeRestText(item.clientId, text)}
                 keyboardType="number-pad"
                 placeholder="90"
                 placeholderTextColor={COLORS.textSecondary}
                 accessibilityLabel={`Descanso em segundos de ${exerciseName}`}
-                className="flex-1 py-2 font-mono-bold text-[15px] text-text text-center"
+                style={INPUT_FLEX_STYLE}
+                className="min-w-0 py-2 font-mono-bold text-[15px] text-text text-center"
               />
-              <Text className="font-mono text-[11px] text-text-secondary ml-1">
+              <Text className="shrink-0 font-mono text-[11px] text-text-secondary ml-1">
                 s
               </Text>
             </View>
 
             <Pressable
-              onPress={() => onStepRest(15)}
+              onPress={() => onStepRest(item.clientId, 15)}
               accessibilityRole="button"
               accessibilityLabel={`Aumentar descanso de ${exerciseName}`}
-              className="min-w-[48px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center active:opacity-75"
+              className="shrink-0 min-w-[44px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center active:opacity-75"
             >
               <Plus size={15} color={COLORS.text} />
             </Pressable>
@@ -264,7 +272,7 @@ export function ExerciseBuilderCard({
 
         {/* Sets list */}
         <View className="gap-2">
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row flex-wrap items-center justify-between gap-1">
             <Text className="font-display-semi text-[11px] tracking-[1.1px] text-text-secondary uppercase">
               SÉRIES ({item.sets.length})
             </Text>
@@ -297,6 +305,7 @@ export function ExerciseBuilderCard({
                     <Pressable
                       onPress={() =>
                         onToggleSetKind(
+                          item.clientId,
                           s.clientId,
                           isWarmup ? 'working' : 'warmup',
                         )
@@ -305,7 +314,7 @@ export function ExerciseBuilderCard({
                       accessibilityLabel={`Série ${setIdx + 1}: ${
                         isWarmup ? 'Aquecimento' : 'Válida'
                       }. Toque para alternar`}
-                      className={`min-h-[40px] px-2.5 flex-row items-center gap-1.5 border active:opacity-80 ${
+                      className={`shrink min-h-[40px] px-2.5 flex-row items-center gap-1.5 border active:opacity-80 ${
                         isWarmup
                           ? 'bg-graphite border-border'
                           : 'bg-amber border-amber-light'
@@ -324,100 +333,124 @@ export function ExerciseBuilderCard({
                     </Pressable>
 
                     <Pressable
-                      onPress={() => onRemoveSet(s.clientId)}
+                      onPress={() => onRemoveSet(item.clientId, s.clientId)}
                       accessibilityRole="button"
                       accessibilityLabel={`Remover série ${setIdx + 1} de ${exerciseName}`}
-                      className="min-w-[44px] min-h-[40px] items-center justify-center bg-bg border border-border active:opacity-75"
+                      className="shrink-0 min-w-[44px] min-h-[40px] items-center justify-center bg-bg border border-border active:opacity-75"
                     >
                       <Trash2 size={15} color={COLORS.textSecondary} />
                     </Pressable>
                   </View>
 
-                  {/* Fields according to exercise type (RN-11 / E4-04 / E4-16 / E4-43 / E4-44) */}
+                  {/* Fields according to exercise type (RN-11 / E4-04 / E4-16 / E4-43 / E4-44 / B-20) */}
                   {exerciseType === 'tempo' ? (
-                    <View className="gap-1">
+                    <View className="gap-1 min-w-0">
                       <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                         TEMPO (SEGUNDOS · OPCIONAL)
                       </Text>
-                      <View className="flex-row items-center bg-bg border border-border px-3 min-h-[44px]">
+                      <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px] min-w-0 overflow-hidden">
                         <TextInput
                           value={s.durationText}
                           onChangeText={(val) =>
-                            onUpdateSetField(s.clientId, 'durationText', val)
+                            onUpdateSetField(
+                              item.clientId,
+                              s.clientId,
+                              'durationText',
+                              val,
+                            )
                           }
                           keyboardType="number-pad"
                           placeholder="—"
                           placeholderTextColor={COLORS.textSecondary}
                           accessibilityLabel={`Tempo em segundos da série ${setIdx + 1}`}
-                          className="flex-1 py-2 font-mono-bold text-[15px] text-text"
+                          style={INPUT_FLEX_STYLE}
+                          className="min-w-0 py-2 font-mono-bold text-[15px] text-text"
                         />
-                        <Text className="font-mono text-[11px] text-text-secondary ml-1.5">
+                        <Text className="shrink-0 font-mono text-[11px] text-text-secondary ml-1.5">
                           s
                         </Text>
                       </View>
                     </View>
                   ) : exerciseType === 'peso_corporal' ? (
-                    <View className="flex-row gap-2">
+                    <View className="flex-row gap-2 min-w-0">
                       <View className="flex-1 min-w-0 gap-1">
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                           REPS
                         </Text>
-                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px]">
+                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px] min-w-0 overflow-hidden">
                           <TextInput
                             value={s.repsText}
                             onChangeText={(val) =>
-                              onUpdateSetField(s.clientId, 'repsText', val)
+                              onUpdateSetField(
+                                item.clientId,
+                                s.clientId,
+                                'repsText',
+                                val,
+                              )
                             }
                             keyboardType="number-pad"
                             placeholder="—"
                             placeholderTextColor={COLORS.textSecondary}
                             accessibilityLabel={`Repetições da série ${setIdx + 1}`}
-                            className="flex-1 py-2 font-mono-bold text-[15px] text-text"
+                            style={INPUT_FLEX_STYLE}
+                            className="min-w-0 py-2 font-mono-bold text-[15px] text-text"
                           />
                         </View>
                       </View>
 
                       <View className="flex-1 min-w-0 gap-1">
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
-                          CARGA EXTRA (KG)
+                          CARGA EXTRA
                         </Text>
-                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px]">
+                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px] min-w-0 overflow-hidden">
                           <TextInput
                             value={s.weightText}
                             onChangeText={(val) =>
-                              onUpdateSetField(s.clientId, 'weightText', val)
+                              onUpdateSetField(
+                                item.clientId,
+                                s.clientId,
+                                'weightText',
+                                val,
+                              )
                             }
                             keyboardType="decimal-pad"
                             placeholder="opc."
                             placeholderTextColor={COLORS.textSecondary}
                             accessibilityLabel={`Carga extra em kg da série ${setIdx + 1}`}
-                            className="flex-1 py-2 font-mono-bold text-[15px] text-text"
+                            style={INPUT_FLEX_STYLE}
+                            className="min-w-0 py-2 font-mono-bold text-[15px] text-text"
                           />
-                          <Text className="font-mono text-[10px] text-text-secondary ml-1">
+                          <Text className="shrink-0 font-mono text-[10px] text-text-secondary ml-1">
                             kg
                           </Text>
                         </View>
                       </View>
                     </View>
                   ) : (
-                    <View className="flex-row gap-2">
+                    <View className="flex-row gap-2 min-w-0">
                       <View className="flex-1 min-w-0 gap-1">
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
-                          {weightPerDumbbell ? 'KG (CADA HALTER)' : 'KG'}
+                          {weightPerDumbbell ? 'KG (CADA)' : 'KG'}
                         </Text>
-                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px]">
+                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px] min-w-0 overflow-hidden">
                           <TextInput
                             value={s.weightText}
                             onChangeText={(val) =>
-                              onUpdateSetField(s.clientId, 'weightText', val)
+                              onUpdateSetField(
+                                item.clientId,
+                                s.clientId,
+                                'weightText',
+                                val,
+                              )
                             }
                             keyboardType="decimal-pad"
                             placeholder="—"
                             placeholderTextColor={COLORS.textSecondary}
                             accessibilityLabel={`Carga em kg da série ${setIdx + 1}`}
-                            className="flex-1 py-2 font-mono-bold text-[15px] text-text"
+                            style={INPUT_FLEX_STYLE}
+                            className="min-w-0 py-2 font-mono-bold text-[15px] text-text"
                           />
-                          <Text className="font-mono text-[10px] text-text-secondary ml-1">
+                          <Text className="shrink-0 font-mono text-[10px] text-text-secondary ml-1">
                             kg
                           </Text>
                         </View>
@@ -427,17 +460,23 @@ export function ExerciseBuilderCard({
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                           REPS
                         </Text>
-                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px]">
+                        <View className="flex-row items-center bg-bg border border-border px-2.5 min-h-[44px] min-w-0 overflow-hidden">
                           <TextInput
                             value={s.repsText}
                             onChangeText={(val) =>
-                              onUpdateSetField(s.clientId, 'repsText', val)
+                              onUpdateSetField(
+                                item.clientId,
+                                s.clientId,
+                                'repsText',
+                                val,
+                              )
                             }
                             keyboardType="number-pad"
                             placeholder="—"
                             placeholderTextColor={COLORS.textSecondary}
                             accessibilityLabel={`Repetições da série ${setIdx + 1}`}
-                            className="flex-1 py-2 font-mono-bold text-[15px] text-text"
+                            style={INPUT_FLEX_STYLE}
+                            className="min-w-0 py-2 font-mono-bold text-[15px] text-text"
                           />
                         </View>
                       </View>
@@ -452,7 +491,7 @@ export function ExerciseBuilderCard({
         {/* Card footer: Add set + Repeat exercise (RN-72 / E4-41: hidden exercises do NOT have Repeat) */}
         <View className="flex-row flex-wrap gap-2 pt-1">
           <Pressable
-            onPress={onAddSet}
+            onPress={() => onAddSet(item.clientId)}
             accessibilityRole="button"
             className="flex-1 min-w-[130px] min-h-[44px] px-3 bg-graphite border border-border flex-row items-center justify-center gap-1.5 active:opacity-80"
           >
@@ -464,7 +503,7 @@ export function ExerciseBuilderCard({
 
           {!isArchived && (
             <Pressable
-              onPress={onRepeatExercise}
+              onPress={() => onRepeatExercise(item.exerciseId)}
               accessibilityRole="button"
               className="flex-1 min-w-[130px] min-h-[44px] px-3 bg-surface-elevated border border-amber/60 flex-row items-center justify-center gap-1.5 active:opacity-80"
             >
@@ -479,3 +518,5 @@ export function ExerciseBuilderCard({
     </FramedCard>
   );
 }
+
+export const ExerciseBuilderCard = React.memo(ExerciseBuilderCardComponent);

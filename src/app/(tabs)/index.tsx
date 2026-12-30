@@ -18,6 +18,7 @@ import {
   weeklyGoalRepository,
 } from '@/db/repositories';
 import { getLocalWeekStart } from '@/db/utils';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 const WEEKDAY_LABELS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'] as const;
@@ -90,6 +91,7 @@ interface HomeStats {
 
 export default function HomeScreen() {
   const { user } = useSession();
+  const { runNavigation } = useNavigationLock();
   const [todayKey, setTodayKey] = useState(() => toLocalDateKey(new Date()));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [stats, setStats] = useState<HomeStats>({
@@ -370,7 +372,9 @@ export default function HomeScreen() {
                   rightIcon={
                     <ArrowRight size={17} color={COLORS.textOnAmber} strokeWidth={2.4} />
                   }
-                  onPress={() => router.push('/(tabs)/workouts')}
+                  onPress={() =>
+                    runNavigation(() => router.push('/(tabs)/workouts'))
+                  }
                 />
               </View>
             </FramedCard>

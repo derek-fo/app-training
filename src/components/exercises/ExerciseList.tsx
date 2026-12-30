@@ -147,7 +147,7 @@ export function ExerciseList({
       {headerSlot}
 
       {/* Search bar */}
-      <View className="flex-row items-center bg-surface-elevated border border-border px-3 min-h-[48px] gap-2">
+      <View className="flex-row items-center bg-surface-elevated border border-border px-3 min-h-[48px] gap-2 overflow-hidden">
         <Search size={17} color={COLORS.textSecondary} />
         <TextInput
           value={searchQuery}
@@ -156,7 +156,8 @@ export function ExerciseList({
           placeholderTextColor={COLORS.textSecondary}
           returnKeyType="search"
           autoCorrect={false}
-          className="flex-1 py-3 font-sans text-[15px] text-text"
+          style={{ minWidth: 0 }}
+          className="flex-1 min-w-0 py-3 font-sans text-[15px] text-text"
         />
         {searchQuery.length > 0 && (
           <Pressable

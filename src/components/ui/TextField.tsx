@@ -43,7 +43,7 @@ export function TextField({
         stroke={strokeColor}
         strokeWidth={1.2}
       >
-        <View className="flex-row items-center px-3.5 min-h-[48px]">
+        <View className="flex-row items-center px-3.5 min-h-[48px] overflow-hidden">
           <TextInput
             placeholderTextColor={COLORS.textSecondary}
             secureTextEntry={hidden}
@@ -55,7 +55,8 @@ export function TextField({
               setFocused(false);
               onBlur?.(e);
             }}
-            className="flex-1 py-3 font-sans text-[15px] text-text"
+            style={{ minWidth: 0 }}
+            className="flex-1 min-w-0 py-3 font-sans text-[15px] text-text"
             {...rest}
           />
 

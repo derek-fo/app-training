@@ -13,6 +13,7 @@ import {
 } from '@/components/ui';
 import { useSession } from '@/context/SessionContext';
 import { settingsRepository, weeklyGoalRepository } from '@/db/repositories';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 interface ProfileSettingsState {
@@ -23,6 +24,7 @@ interface ProfileSettingsState {
 
 export default function ProfileScreen() {
   const { user, signOut } = useSession();
+  const { runNavigation } = useNavigationLock();
   const [signingOut, setSigningOut] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -172,7 +174,9 @@ export default function ProfileScreen() {
                     sublabel="Início preenchido, treino ativo e resumo"
                     variant="primary"
                     icon={<Eye size={17} color={COLORS.textOnAmber} />}
-                    onPress={() => router.push('/vitrine')}
+                    onPress={() =>
+                      runNavigation(() => router.push('/vitrine'))
+                    }
                   />
                 </View>
               </FramedCard>

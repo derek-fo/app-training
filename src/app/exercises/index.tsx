@@ -7,9 +7,11 @@ import { Button, ErrorState, Screen, SectionTitle } from '@/components/ui';
 import { exerciseRepository } from '@/db/repositories';
 import type { ExerciseRecord } from '@/db/types';
 import { startExerciseImageSync } from '@/features/exercises/imageCache';
+import { useNavigationLock } from '@/hooks/useNavigationLock';
 import { COLORS } from '@/theme/tokens';
 
 export default function ExercisesScreen() {
+  const { runNavigation } = useNavigationLock();
   const [exercises, setExercises] = useState<ExerciseRecord[]>([]);
   const [archivedCount, setArchivedCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,7 +65,9 @@ export default function ExercisesScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => router.push('/exercises/archived')}
+            onPress={() =>
+              runNavigation(() => router.push('/exercises/archived'))
+            }
             accessibilityRole="button"
             className="min-h-[48px] flex-row items-center gap-2 pl-3 active:opacity-70"
           >
@@ -94,13 +98,17 @@ export default function ExercisesScreen() {
           <ExerciseList
             exercises={exercises}
             onPressExercise={(item) =>
-              router.push({ pathname: '/exercises/[id]', params: { id: item.id } })
+              runNavigation(() =>
+                router.push({ pathname: '/exercises/[id]', params: { id: item.id } }),
+              )
             }
             onCreateExercise={(initialName) =>
-              router.push({
-                pathname: '/exercises/form',
-                params: initialName ? { initialName } : {},
-              })
+              runNavigation(() =>
+                router.push({
+                  pathname: '/exercises/form',
+                  params: initialName ? { initialName } : {},
+                }),
+              )
             }
             headerSlot={
               <View className="pt-4 gap-3.5">
@@ -114,7 +122,9 @@ export default function ExercisesScreen() {
                   label="NOVO EXERCÍCIO"
                   variant="primary"
                   icon={<Plus size={17} color={COLORS.textOnAmber} strokeWidth={2.4} />}
-                  onPress={() => router.push('/exercises/form')}
+                  onPress={() =>
+                    runNavigation(() => router.push('/exercises/form'))
+                  }
                 />
               </View>
             }
