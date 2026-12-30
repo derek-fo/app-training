@@ -29,6 +29,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
   const [passwordError, setPasswordError] = useState<string | undefined>();
+  const [formError, setFormError] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
 
@@ -56,11 +57,14 @@ export default function LoginScreen() {
 
     submittingRef.current = true;
     setSubmitting(true);
+    setFormError(undefined);
     try {
       const result = await login({ email, password });
       if (!result.ok) {
         setPasswordError(result.error);
       }
+    } catch {
+      setFormError('Não foi possível entrar agora. Tente novamente.');
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -166,6 +170,14 @@ export default function LoginScreen() {
                             ESQUECI A SENHA
                           </Text>
                         </Pressable>
+                      </View>
+                    )}
+
+                    {formError && (
+                      <View className="bg-surface-elevated border border-error px-3 py-2.5">
+                        <Text className="font-sans text-[13px] text-error">
+                          {formError}
+                        </Text>
                       </View>
                     )}
 

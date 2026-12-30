@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { ArrowRight, Dumbbell } from 'lucide-react-native';
 import {
   Button,
+  ErrorState,
   FadeSlideIn,
   FramedCard,
   MetricGrid,
@@ -20,35 +21,35 @@ interface WorkoutsSummary {
 }
 
 export default function WorkoutsScreen() {
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [summary, setSummary] = useState<WorkoutsSummary>({
     activeExercises: 0,
     customExercises: 0,
     routinesCount: 0,
   });
 
+  const loadData = useCallback(async () => {
+    try {
+      const [exercises, routines] = await Promise.all([
+        exerciseRepository.list(),
+        routineRepository.list(),
+      ]);
+
+      setSummary({
+        activeExercises: exercises.length,
+        customExercises: exercises.filter((item) => item.isCustom).length,
+        routinesCount: routines.length,
+      });
+      setLoadError(null);
+    } catch {
+      setLoadError('Não foi possível carregar exercícios e rotinas.');
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-
-      const load = async () => {
-        const [exercises, routines] = await Promise.all([
-          exerciseRepository.list(),
-          routineRepository.list(),
-        ]);
-        if (!active) return;
-
-        setSummary({
-          activeExercises: exercises.length,
-          customExercises: exercises.filter((item) => item.isCustom).length,
-          routinesCount: routines.length,
-        });
-      };
-
-      load().catch(() => {});
-      return () => {
-        active = false;
-      };
-    }, []),
+      loadData();
+    }, [loadData]),
   );
 
   return (
@@ -62,7 +63,17 @@ export default function WorkoutsScreen() {
             <SectionTitle overline="BIBLIOTECA E FICHAS" title="Treinos" />
           </FadeSlideIn>
 
-          {/* Highlight Solid Amber Block: Exercises Catalog */}
+          {loadError ? (
+            <ErrorState
+              message={loadError}
+              onRetry={() => {
+                setLoadError(null);
+                loadData();
+              }}
+            />
+          ) : (
+            <>
+              {/* Highlight Solid Amber Block: Exercises Catalog */}
           <FadeSlideIn delay={50}>
             <Pressable
               onPress={() => router.push('/exercises')}
@@ -151,6 +162,8 @@ export default function WorkoutsScreen() {
               </View>
             </FramedCard>
           </FadeSlideIn>
+            </>
+          )}
         </View>
       </ScrollView>
     </Screen>

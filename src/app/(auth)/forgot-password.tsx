@@ -76,6 +76,8 @@ export default function ForgotPasswordScreen() {
     try {
       const result = await resetPassword({ newPassword });
       if (!result.ok) {
+        submittingRef.current = false;
+        setSubmitting(false);
         setErrors({ form: result.error });
         return;
       }
@@ -84,9 +86,12 @@ export default function ForgotPasswordScreen() {
       } else {
         router.replace({ pathname: '/(auth)/login', params: { reset: '1' } });
       }
-    } finally {
+    } catch {
       submittingRef.current = false;
       setSubmitting(false);
+      setErrors({
+        form: 'Não foi possível salvar a nova senha agora. Tente novamente.',
+      });
     }
   };
 

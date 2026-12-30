@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { ArrowRight, Check } from 'lucide-react-native';
 import {
   Button,
+  ErrorState,
   FadeSlideIn,
   FramedCard,
   MetricGrid,
@@ -90,6 +91,7 @@ interface HomeStats {
 export default function HomeScreen() {
   const { user } = useSession();
   const [todayKey, setTodayKey] = useState(() => toLocalDateKey(new Date()));
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [stats, setStats] = useState<HomeStats>({
     weekWorkouts: 0,
     totalWorkouts: 0,
@@ -148,51 +150,50 @@ export default function HomeScreen() {
     return trimmed ? trimmed.split(/\s+/)[0] : '';
   }, [user?.name]);
 
+  const loadData = useCallback(async () => {
+    refreshTodayKey();
+    const effectiveKey = toLocalDateKey(new Date());
+    const keyToUse = effectiveKey !== todayKey ? effectiveKey : todayKey;
+    const referenceDate = parseLocalDateKey(keyToUse);
+    const weekStart = getLocalWeekStart(referenceDate);
+    const currentWeekDays = buildWeekDaysForDateKey(keyToUse);
+
+    try {
+      const [sessions, goal, routines] = await Promise.all([
+        sessionRepository.listCompleted(500),
+        weeklyGoalRepository.getGoalEffectiveForWeek(weekStart),
+        routineRepository.list(),
+      ]);
+
+      const weekKeys = new Set(currentWeekDays.map((day) => day.key));
+      const completedInWeek = new Set<string>();
+      let weekCount = 0;
+
+      for (const session of sessions) {
+        const localKey = toLocalDateKey(new Date(session.startedAt));
+        if (weekKeys.has(localKey)) {
+          weekCount += 1;
+          completedInWeek.add(localKey);
+        }
+      }
+
+      setStats({
+        weekWorkouts: weekCount,
+        totalWorkouts: sessions.length,
+        weeklyGoal: goal?.targetDays ?? null,
+        routinesCount: routines.length,
+        completedDayKeys: Array.from(completedInWeek),
+      });
+      setLoadError(null);
+    } catch {
+      setLoadError('Não foi possível carregar o resumo de treinos.');
+    }
+  }, [todayKey, refreshTodayKey]);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-      refreshTodayKey();
-
-      const load = async () => {
-        const effectiveKey = toLocalDateKey(new Date());
-        const keyToUse = effectiveKey !== todayKey ? effectiveKey : todayKey;
-        const referenceDate = parseLocalDateKey(keyToUse);
-        const weekStart = getLocalWeekStart(referenceDate);
-        const currentWeekDays = buildWeekDaysForDateKey(keyToUse);
-        const [sessions, goal, routines] = await Promise.all([
-          sessionRepository.listCompleted(500),
-          weeklyGoalRepository.getGoalEffectiveForWeek(weekStart),
-          routineRepository.list(),
-        ]);
-
-        if (!active) return;
-
-        const weekKeys = new Set(currentWeekDays.map((day) => day.key));
-        const completedInWeek = new Set<string>();
-        let weekCount = 0;
-
-        for (const session of sessions) {
-          const localKey = toLocalDateKey(new Date(session.startedAt));
-          if (weekKeys.has(localKey)) {
-            weekCount += 1;
-            completedInWeek.add(localKey);
-          }
-        }
-
-        setStats({
-          weekWorkouts: weekCount,
-          totalWorkouts: sessions.length,
-          weeklyGoal: goal?.targetDays ?? null,
-          routinesCount: routines.length,
-          completedDayKeys: Array.from(completedInWeek),
-        });
-      };
-
-      load().catch(() => {});
-      return () => {
-        active = false;
-      };
-    }, [todayKey, refreshTodayKey]),
+      loadData();
+    }, [loadData]),
   );
 
   const completedSet = useMemo(
@@ -220,7 +221,17 @@ export default function HomeScreen() {
             />
           </FadeSlideIn>
 
-          {/* Two Solid KPI Blocks Side by Side: Bone + Amber */}
+          {loadError ? (
+            <ErrorState
+              message={loadError}
+              onRetry={() => {
+                setLoadError(null);
+                loadData();
+              }}
+            />
+          ) : (
+            <>
+              {/* Two Solid KPI Blocks Side by Side: Bone + Amber */}
           <FadeSlideIn delay={50}>
             <View className="flex-row gap-3">
               <FramedCard
@@ -364,6 +375,8 @@ export default function HomeScreen() {
               </View>
             </FramedCard>
           </FadeSlideIn>
+            </>
+          )}
         </View>
       </ScrollView>
     </Screen>

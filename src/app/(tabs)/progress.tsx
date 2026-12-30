@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
+  ErrorState,
   FadeSlideIn,
   FramedCard,
   MetricGrid,
@@ -33,47 +34,47 @@ function toLocalDateKey(date: Date): string {
 }
 
 export default function ProgressScreen() {
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [summary, setSummary] = useState<ProgressSummary>({
     totalSessions: 0,
     weekSessions: 0,
     lastDateLabel: '—',
   });
 
+  const loadData = useCallback(async () => {
+    try {
+      const sessions = await sessionRepository.listCompleted(500);
+
+      const weekStart = getLocalWeekStart();
+      const [y, m, d] = weekStart.split('-').map(Number);
+      const monday = new Date(y, m - 1, d);
+      const weekKeys = new Set<string>();
+      for (let i = 0; i < 7; i += 1) {
+        const cur = new Date(monday);
+        cur.setDate(monday.getDate() + i);
+        weekKeys.add(toLocalDateKey(cur));
+      }
+
+      const weekSessions = sessions.filter((session) =>
+        weekKeys.has(toLocalDateKey(new Date(session.startedAt))),
+      ).length;
+
+      setSummary({
+        totalSessions: sessions.length,
+        weekSessions,
+        lastDateLabel:
+          sessions.length > 0 ? formatShortLocalDate(sessions[0].startedAt) : '—',
+      });
+      setLoadError(null);
+    } catch {
+      setLoadError('Não foi possível carregar os dados de evolução.');
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-
-      const load = async () => {
-        const sessions = await sessionRepository.listCompleted(500);
-        if (!active) return;
-
-        const weekStart = getLocalWeekStart();
-        const [y, m, d] = weekStart.split('-').map(Number);
-        const monday = new Date(y, m - 1, d);
-        const weekKeys = new Set<string>();
-        for (let i = 0; i < 7; i += 1) {
-          const cur = new Date(monday);
-          cur.setDate(monday.getDate() + i);
-          weekKeys.add(toLocalDateKey(cur));
-        }
-
-        const weekSessions = sessions.filter((session) =>
-          weekKeys.has(toLocalDateKey(new Date(session.startedAt))),
-        ).length;
-
-        setSummary({
-          totalSessions: sessions.length,
-          weekSessions,
-          lastDateLabel:
-            sessions.length > 0 ? formatShortLocalDate(sessions[0].startedAt) : '—',
-        });
-      };
-
-      load().catch(() => {});
-      return () => {
-        active = false;
-      };
-    }, []),
+      loadData();
+    }, [loadData]),
   );
 
   return (
@@ -87,7 +88,17 @@ export default function ProgressScreen() {
             <SectionTitle overline="HISTÓRICO E CARGAS" title="Evolução" />
           </FadeSlideIn>
 
-          {/* Solid Bone Hero Block */}
+          {loadError ? (
+            <ErrorState
+              message={loadError}
+              onRetry={() => {
+                setLoadError(null);
+                loadData();
+              }}
+            />
+          ) : (
+            <>
+              {/* Solid Bone Hero Block */}
           <FadeSlideIn delay={50}>
             <FramedCard
               variant="bone"
@@ -152,6 +163,8 @@ export default function ProgressScreen() {
               </View>
             </FramedCard>
           </FadeSlideIn>
+            </>
+          )}
         </View>
       </ScrollView>
     </Screen>

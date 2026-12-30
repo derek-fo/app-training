@@ -3,6 +3,7 @@ export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { ChamferBox, Chevrons, DiagonalStripes } from './ChamferBox';
 export { EmptyState } from './EmptyState';
+export { ErrorState } from './ErrorState';
 export { FadeSlideIn, useReducedMotion } from './FadeSlideIn';
 export { FramedCard, type FramedCardVariant } from './FramedCard';
 export { MetricGrid, type MetricItem } from './MetricGrid';

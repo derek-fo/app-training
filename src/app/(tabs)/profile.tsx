@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Eye, LogOut, Mail } from 'lucide-react-native';
 import {
   Button,
+  ErrorState,
   FadeSlideIn,
   FramedCard,
   MetricGrid,
@@ -23,6 +24,8 @@ interface ProfileSettingsState {
 export default function ProfileScreen() {
   const { user, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const signingOutRef = useRef(false);
   const [prefs, setPrefs] = useState<ProfileSettingsState>({
     defaultRestSeconds: 90,
@@ -30,37 +33,39 @@ export default function ProfileScreen() {
     weeklyGoalDays: null,
   });
 
+  const loadPrefs = useCallback(async () => {
+    try {
+      const [settings, goal] = await Promise.all([
+        settingsRepository.get(),
+        weeklyGoalRepository.getGoalEffectiveForWeek(),
+      ]);
+
+      setPrefs({
+        defaultRestSeconds: settings.defaultRestSeconds,
+        progressionRepsThreshold: settings.progressionRepsThreshold,
+        weeklyGoalDays: goal?.targetDays ?? null,
+      });
+      setLoadError(null);
+    } catch {
+      setLoadError('Não foi possível carregar suas preferências.');
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
-
-      const load = async () => {
-        const [settings, goal] = await Promise.all([
-          settingsRepository.get(),
-          weeklyGoalRepository.getGoalEffectiveForWeek(),
-        ]);
-        if (!active) return;
-
-        setPrefs({
-          defaultRestSeconds: settings.defaultRestSeconds,
-          progressionRepsThreshold: settings.progressionRepsThreshold,
-          weeklyGoalDays: goal?.targetDays ?? null,
-        });
-      };
-
-      load().catch(() => {});
-      return () => {
-        active = false;
-      };
-    }, []),
+      loadPrefs();
+    }, [loadPrefs]),
   );
 
   const handleSignOut = async () => {
     if (signingOutRef.current) return;
     signingOutRef.current = true;
     setSigningOut(true);
+    setActionError(null);
     try {
       await signOut();
+    } catch {
+      setActionError('Não foi possível sair agora. Tente novamente.');
     } finally {
       signingOutRef.current = false;
       setSigningOut(false);
@@ -108,35 +113,46 @@ export default function ProfileScreen() {
 
           {/* Training Preferences */}
           <FadeSlideIn delay={90}>
-            <FramedCard
-              title="PREFERÊNCIAS"
-              rightLabel="PADRÃO"
-              accent
-            >
-              <View className="gap-3">
-                <MetricGrid
-                  items={[
-                    { label: 'DESCANSO', value: `${prefs.defaultRestSeconds} s` },
-                    {
-                      label: 'REPS ALVO',
-                      value: String(prefs.progressionRepsThreshold),
-                      accent: true,
-                    },
-                    {
-                      label: 'META',
-                      value:
-                        prefs.weeklyGoalDays !== null
-                          ? `${prefs.weeklyGoalDays}/SEM`
-                          : '—',
-                    },
-                  ]}
-                />
-                <Text className="font-sans text-[12px] leading-[18px] text-text-secondary">
-                  A edição de descanso padrão, reps para sugerir carga e meta semanal entra nas
-                  próximas etapas.
-                </Text>
-              </View>
-            </FramedCard>
+            {loadError ? (
+              <ErrorState
+                cardTitle="PREFERÊNCIAS"
+                message={loadError}
+                onRetry={() => {
+                  setLoadError(null);
+                  loadPrefs();
+                }}
+              />
+            ) : (
+              <FramedCard
+                title="PREFERÊNCIAS"
+                rightLabel="PADRÃO"
+                accent
+              >
+                <View className="gap-3">
+                  <MetricGrid
+                    items={[
+                      { label: 'DESCANSO', value: `${prefs.defaultRestSeconds} s` },
+                      {
+                        label: 'REPS ALVO',
+                        value: String(prefs.progressionRepsThreshold),
+                        accent: true,
+                      },
+                      {
+                        label: 'META',
+                        value:
+                          prefs.weeklyGoalDays !== null
+                            ? `${prefs.weeklyGoalDays}/SEM`
+                            : '—',
+                      },
+                    ]}
+                  />
+                  <Text className="font-sans text-[12px] leading-[18px] text-text-secondary">
+                    A edição de descanso padrão, reps para sugerir carga e meta semanal entra nas
+                    próximas etapas.
+                  </Text>
+                </View>
+              </FramedCard>
+            )}
           </FadeSlideIn>
 
           {/* DEV-only Visual Showcase (Vitrine) */}
@@ -165,13 +181,22 @@ export default function ProfileScreen() {
 
           {/* Sign Out */}
           <FadeSlideIn delay={160}>
-            <Button
-              label={signingOut ? 'SAINDO...' : 'SAIR'}
-              variant="danger"
-              disabled={signingOut}
-              icon={<LogOut size={17} color={COLORS.error} />}
-              onPress={handleSignOut}
-            />
+            <View className="gap-3">
+              {actionError && (
+                <View className="bg-surface-elevated border border-error px-3 py-2.5">
+                  <Text className="font-sans text-[13px] text-error">
+                    {actionError}
+                  </Text>
+                </View>
+              )}
+              <Button
+                label={signingOut ? 'SAINDO...' : 'SAIR'}
+                variant="danger"
+                disabled={signingOut}
+                icon={<LogOut size={17} color={COLORS.error} />}
+                onPress={handleSignOut}
+              />
+            </View>
           </FadeSlideIn>
         </View>
       </ScrollView>

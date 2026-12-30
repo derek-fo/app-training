@@ -1,7 +1,7 @@
 import '../global.css';
 
 import React, { useEffect } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -22,6 +22,7 @@ import {
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
+import { ErrorState, Screen } from '@/components/ui';
 import { SessionProvider, useSession } from '@/context/SessionContext';
 import { COLORS } from '@/theme/tokens';
 
@@ -48,7 +49,7 @@ function SplashFallback() {
 }
 
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
-  const { isAuthenticated, isHydrating, initError } = useSession();
+  const { isAuthenticated, isHydrating, initError, retryInit } = useSession();
   const ready = fontsReady && !isHydrating;
 
   useEffect(() => {
@@ -59,19 +60,18 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   if (initError) {
     return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: COLORS.bg,
-          padding: 24,
-        }}
-      >
-        <Text style={{ color: COLORS.error, fontSize: 16, textAlign: 'center' }}>
-          {initError}
-        </Text>
-      </View>
+      <Screen>
+        <View className="flex-1 items-center justify-center px-5">
+          <View className="w-full max-w-[440px]">
+            <ErrorState
+              cardTitle="INICIALIZAÇÃO"
+              title="Falha ao iniciar o app"
+              message={initError}
+              onRetry={retryInit}
+            />
+          </View>
+        </View>
+      </Screen>
     );
   }
 

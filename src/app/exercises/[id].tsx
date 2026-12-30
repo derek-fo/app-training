@@ -21,6 +21,7 @@ import { ExerciseImage } from '@/components/exercises/ExerciseImage';
 import {
   Badge,
   Button,
+  ErrorState,
   FadeSlideIn,
   FramedCard,
   MetricGrid,
@@ -40,6 +41,8 @@ export default function ExerciseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [exercise, setExercise] = useState<ExerciseRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [photoStage, setPhotoStage] = useState<'start' | 'end'>('start');
   const busyRef = useRef(false);
@@ -49,14 +52,20 @@ export default function ExerciseDetailScreen() {
       setLoading(false);
       return;
     }
-    const found = await exerciseRepository.getById(id);
-    setExercise(found);
-    setLoading(false);
+    try {
+      const found = await exerciseRepository.getById(id);
+      setExercise(found);
+      setLoadError(null);
+    } catch {
+      setLoadError('Não foi possível carregar os dados do exercício.');
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
   useFocusEffect(
     useCallback(() => {
-      loadExercise().catch(() => setLoading(false));
+      loadExercise();
     }, [loadExercise]),
   );
 
@@ -72,6 +81,7 @@ export default function ExerciseDetailScreen() {
     if (!exercise || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    setActionError(null);
     try {
       await exerciseRepository.hideCatalogExercise(exercise.id);
       // Keep locked while navigating back to prevent double back navigation
@@ -79,6 +89,7 @@ export default function ExerciseDetailScreen() {
     } catch {
       busyRef.current = false;
       setBusy(false);
+      setActionError('Não foi possível ocultar o exercício. Tente novamente.');
     }
   };
 
@@ -86,9 +97,12 @@ export default function ExerciseDetailScreen() {
     if (!exercise || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    setActionError(null);
     try {
       await exerciseRepository.restore(exercise.id);
       await loadExercise();
+    } catch {
+      setActionError('Não foi possível restaurar o exercício. Tente novamente.');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -99,6 +113,7 @@ export default function ExerciseDetailScreen() {
     if (!exercise || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    setActionError(null);
     try {
       await exerciseRepository.archiveOrDelete(exercise.id);
       // Keep locked while navigating back to prevent double back navigation
@@ -106,12 +121,20 @@ export default function ExerciseDetailScreen() {
     } catch {
       busyRef.current = false;
       setBusy(false);
+      setActionError('Não foi possível excluir o exercício. Tente novamente.');
     }
   };
 
   const handleDeletePress = async () => {
     if (!exercise || busyRef.current) return;
-    const used = await exerciseRepository.isUsed(exercise.id);
+    setActionError(null);
+    let used = false;
+    try {
+      used = await exerciseRepository.isUsed(exercise.id);
+    } catch {
+      setActionError('Não foi possível verificar o exercício agora. Tente novamente.');
+      return;
+    }
     const title = used ? 'Arquivar exercício?' : 'Excluir exercício?';
     const message = used
       ? 'Este exercício já foi usado e será arquivado para preservar seu histórico. Você poderá restaurá-lo depois.'
@@ -142,6 +165,33 @@ export default function ExerciseDetailScreen() {
       <Screen edges={['top', 'bottom']}>
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={COLORS.amber} />
+        </View>
+      </Screen>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <View className="px-4 pt-2 gap-4 max-w-[560px] w-full self-center">
+          <Pressable
+            onPress={handleBack}
+            accessibilityRole="button"
+            className="min-h-[48px] flex-row items-center gap-2 self-start"
+          >
+            <ArrowLeft size={18} color={COLORS.text} />
+            <Text className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase">
+              VOLTAR
+            </Text>
+          </Pressable>
+          <ErrorState
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              loadExercise();
+            }}
+          />
         </View>
       </Screen>
     );
@@ -335,6 +385,13 @@ export default function ExerciseDetailScreen() {
 
           {/* Actions */}
           <View className="gap-3 pt-1">
+            {actionError && (
+              <View className="bg-surface-elevated border border-error px-3 py-2.5">
+                <Text className="font-sans text-[13px] text-error">
+                  {actionError}
+                </Text>
+              </View>
+            )}
             {exercise.archived ? (
               <Button
                 label={busy ? 'RESTAURANDO...' : 'RESTAURAR EXERCÍCIO'}

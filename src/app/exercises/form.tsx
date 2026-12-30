@@ -13,6 +13,7 @@ import { AlertTriangle, ArrowLeft, Check, Lock } from 'lucide-react-native';
 import {
   Button,
   Card,
+  ErrorState,
   FramedCard,
   Screen,
   SectionTitle,
@@ -43,6 +44,8 @@ export default function ExerciseFormScreen() {
   const isEditing = Boolean(id);
 
   const [loading, setLoading] = useState(isEditing);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [alreadyUsed, setAlreadyUsed] = useState(false);
 
   const [name, setName] = useState(initialName ?? '');
@@ -78,6 +81,11 @@ export default function ExerciseFormScreen() {
         setEquipment(record.equipment);
         setWeightPerDumbbell(record.weightPerDumbbell);
         setAlreadyUsed(used);
+        setLoadError(null);
+      } catch {
+        if (active) {
+          setLoadError('Não foi possível carregar o exercício para edição.');
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -86,7 +94,7 @@ export default function ExerciseFormScreen() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, reloadTick]);
 
   // Live duplicate-name check (accent & case insensitive)
   useEffect(() => {
@@ -194,6 +202,33 @@ export default function ExerciseFormScreen() {
       <Screen edges={['top', 'bottom']}>
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={COLORS.amber} />
+        </View>
+      </Screen>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Screen edges={['top', 'bottom']}>
+        <View className="px-5 pt-2 gap-4 max-w-[560px] w-full self-center">
+          <Pressable
+            onPress={handleBack}
+            accessibilityRole="button"
+            className="min-h-[48px] flex-row items-center gap-2 self-start"
+          >
+            <ArrowLeft size={18} color={COLORS.text} />
+            <Text className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase">
+              VOLTAR
+            </Text>
+          </Pressable>
+          <ErrorState
+            message={loadError}
+            onRetry={() => {
+              setLoading(true);
+              setLoadError(null);
+              setReloadTick((v) => v + 1);
+            }}
+          />
         </View>
       </Screen>
     );

@@ -84,6 +84,10 @@ export default function RegisterScreen() {
       if (!result.ok) {
         setErrors({ form: result.error });
       }
+    } catch {
+      setErrors({
+        form: 'Não foi possível criar seu cadastro agora. Tente novamente.',
+      });
     } finally {
       submittingRef.current = false;
       setSubmitting(false);

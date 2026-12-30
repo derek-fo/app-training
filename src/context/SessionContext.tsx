@@ -22,6 +22,7 @@ interface SessionContextValue {
   accountEmail: string | null;
   isHydrating: boolean;
   initError: string | null;
+  retryInit: () => void;
   login: (input: {
     email: string;
     password: string;
@@ -45,6 +46,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [isHydrating, setIsHydrating] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
+  const [initAttempt, setInitAttempt] = useState(0);
+
+  const retryInit = useCallback(() => {
+    setInitError(null);
+    setIsHydrating(true);
+    setInitAttempt((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -57,12 +65,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setUser(restored.user);
         setHasAccount(restored.hasAccount);
         setAccountEmail(restored.accountEmail);
-      } catch (error: unknown) {
+        setInitError(null);
+      } catch {
         if (!active) return;
         setInitError(
-          error instanceof Error
-            ? error.message
-            : 'Erro ao inicializar o banco de dados local.',
+          'Não foi possível abrir os dados locais neste aparelho. Tente novamente.',
         );
       } finally {
         if (active) setIsHydrating(false);
@@ -72,7 +79,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initAttempt]);
 
   useEffect(() => {
     if (user === null) {
@@ -134,6 +141,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       accountEmail,
       isHydrating,
       initError,
+      retryInit,
       login,
       register,
       resetPassword,
@@ -145,6 +153,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       accountEmail,
       isHydrating,
       initError,
+      retryInit,
       login,
       register,
       resetPassword,

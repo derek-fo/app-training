@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Archive, ArrowLeft, Plus } from 'lucide-react-native';
 import { ExerciseList } from '@/components/exercises/ExerciseList';
-import { Button, Screen, SectionTitle } from '@/components/ui';
+import { Button, ErrorState, Screen, SectionTitle } from '@/components/ui';
 import { exerciseRepository } from '@/db/repositories';
 import type { ExerciseRecord } from '@/db/types';
 import { startExerciseImageSync } from '@/features/exercises/imageCache';
@@ -12,19 +12,28 @@ import { COLORS } from '@/theme/tokens';
 export default function ExercisesScreen() {
   const [exercises, setExercises] = useState<ExerciseRecord[]>([]);
   const [archivedCount, setArchivedCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
-    const [activeList, archivedList] = await Promise.all([
-      exerciseRepository.list(),
-      exerciseRepository.list({ onlyArchived: true }),
-    ]);
-    setExercises(activeList);
-    setArchivedCount(archivedList.length);
+    try {
+      const [activeList, archivedList] = await Promise.all([
+        exerciseRepository.list(),
+        exerciseRepository.list({ onlyArchived: true }),
+      ]);
+      setExercises(activeList);
+      setArchivedCount(archivedList.length);
+      setLoadError(null);
+    } catch {
+      setLoadError('Não foi possível carregar a lista de exercícios.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadData().catch(() => {});
+      loadData();
       startExerciseImageSync({ resetBackoff: true });
     }, [loadData]),
   );
@@ -65,34 +74,52 @@ export default function ExercisesScreen() {
           </Pressable>
         </View>
 
-        <ExerciseList
-          exercises={exercises}
-          onPressExercise={(item) =>
-            router.push({ pathname: '/exercises/[id]', params: { id: item.id } })
-          }
-          onCreateExercise={(initialName) =>
-            router.push({
-              pathname: '/exercises/form',
-              params: initialName ? { initialName } : {},
-            })
-          }
-          headerSlot={
-            <View className="pt-4 gap-3.5">
-              <SectionTitle
-                overline={`${exercises.length} DISPONÍVEIS`}
-                title="Exercícios"
-                subtitle="Catálogo local e exercícios próprios."
-              />
+        {loading ? (
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="large" color={COLORS.amber} />
+          </View>
+        ) : loadError ? (
+          <View className="px-4 pt-4 gap-4">
+            <SectionTitle title="Exercícios" />
+            <ErrorState
+              message={loadError}
+              onRetry={() => {
+                setLoading(true);
+                setLoadError(null);
+                loadData();
+              }}
+            />
+          </View>
+        ) : (
+          <ExerciseList
+            exercises={exercises}
+            onPressExercise={(item) =>
+              router.push({ pathname: '/exercises/[id]', params: { id: item.id } })
+            }
+            onCreateExercise={(initialName) =>
+              router.push({
+                pathname: '/exercises/form',
+                params: initialName ? { initialName } : {},
+              })
+            }
+            headerSlot={
+              <View className="pt-4 gap-3.5">
+                <SectionTitle
+                  overline={`${exercises.length} DISPONÍVEIS`}
+                  title="Exercícios"
+                  subtitle="Catálogo local e exercícios próprios."
+                />
 
-              <Button
-                label="NOVO EXERCÍCIO"
-                variant="primary"
-                icon={<Plus size={17} color={COLORS.textOnAmber} strokeWidth={2.4} />}
-                onPress={() => router.push('/exercises/form')}
-              />
-            </View>
-          }
-        />
+                <Button
+                  label="NOVO EXERCÍCIO"
+                  variant="primary"
+                  icon={<Plus size={17} color={COLORS.textOnAmber} strokeWidth={2.4} />}
+                  onPress={() => router.push('/exercises/form')}
+                />
+              </View>
+            }
+          />
+        )}
       </View>
     </Screen>
   );
