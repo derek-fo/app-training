@@ -56,7 +56,8 @@ export default function TabsLayout() {
         },
         tabBarIconStyle: {
           height: 28,
-          flex: 0,
+          flexGrow: 0,
+          flexShrink: 0,
           marginBottom: 4,
         },
         tabBarLabelStyle: {
