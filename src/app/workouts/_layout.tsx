@@ -12,6 +12,8 @@ export default function WorkoutsLayout() {
       }}
     >
       <Stack.Screen name="builder" />
+      <Stack.Screen name="archived" />
+      <Stack.Screen name="[id]" />
     </Stack>
   );
 }
