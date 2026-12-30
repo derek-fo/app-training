@@ -4,12 +4,15 @@ export const COLORS = {
   surfaceElevated: '#242428',
   graphite: '#30303A',
   border: '#3C3C46',
-  amber: '#D8963F',
+  amber: '#E8992F',
   amberLight: '#F0B35C',
+  bone: '#E8DFCC',
+  boneLight: '#F3ECDD',
   text: '#F4F1EA',
   textSecondary: '#A9A7AE',
   error: '#E5584A',
   textOnAmber: '#0D0D10',
+  textOnBone: '#0D0D10',
 } as const;
 
 export const FONTS = {

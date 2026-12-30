@@ -6,37 +6,51 @@ import { COLORS } from '@/theme/tokens';
 interface SectionTitleProps {
   title: string;
   subtitle?: string;
+  overline?: string;
   rightSlot?: ReactNode;
   size?: 'lg' | 'md';
 }
 
+/**
+ * Left-aligned page/section title in Title Case (Chakra Petch bold).
+ */
 export function SectionTitle({
   title,
   subtitle,
+  overline,
   rightSlot,
   size = 'lg',
 }: SectionTitleProps) {
   return (
-    <View className="gap-2 pb-3 border-b border-border">
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-row items-center gap-2.5 flex-1">
-          <Chevrons color={COLORS.amber} size={size === 'lg' ? 12 : 9} count={2} />
+    <View className="gap-1.5">
+      {overline && (
+        <View className="flex-row items-center gap-2 pb-1.5 border-b border-border/70">
+          <Chevrons color={COLORS.amber} size={8} count={2} />
+          <Text className="font-mono-medium text-[10px] tracking-[1.3px] text-text-secondary uppercase">
+            {overline}
+          </Text>
+        </View>
+      )}
+
+      <View className="flex-row items-end justify-between gap-3">
+        <View className="flex-1">
           <Text
-            className={`font-display uppercase tracking-[1.2px] text-text flex-1 ${
-              size === 'lg' ? 'text-[26px] leading-[30px]' : 'text-[16px] leading-[20px]'
+            className={`font-display text-text ${
+              size === 'lg'
+                ? 'text-[30px] leading-[34px]'
+                : 'text-[19px] leading-[23px]'
             }`}
           >
             {title}
           </Text>
+          {subtitle && (
+            <Text className="font-sans text-[13px] leading-[19px] text-text-secondary mt-1">
+              {subtitle}
+            </Text>
+          )}
         </View>
         {rightSlot}
       </View>
-
-      {subtitle && (
-        <Text className="font-sans text-[14px] leading-[20px] text-text-secondary">
-          {subtitle}
-        </Text>
-      )}
     </View>
   );
 }

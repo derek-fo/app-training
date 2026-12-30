@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { ChamferBox } from '@/components/ui/ChamferBox';
 import { COLORS } from '@/theme/tokens';
 
-export type BadgeVariant = 'neutral' | 'active' | 'error';
+export type BadgeVariant = 'neutral' | 'active' | 'amber' | 'bone' | 'dark' | 'error';
 
 interface BadgeProps {
   label: string;
@@ -21,6 +21,21 @@ export function Badge({ label, variant = 'neutral' }: BadgeProps) {
       fill: COLORS.amber,
       stroke: COLORS.amberLight,
       textClass: 'text-text-on-amber',
+    },
+    amber: {
+      fill: COLORS.amber,
+      stroke: COLORS.amberLight,
+      textClass: 'text-text-on-amber',
+    },
+    bone: {
+      fill: COLORS.bone,
+      stroke: COLORS.boneLight,
+      textClass: 'text-text-on-bone',
+    },
+    dark: {
+      fill: COLORS.bg,
+      stroke: COLORS.border,
+      textClass: 'text-text',
     },
     error: {
       fill: COLORS.surfaceElevated,

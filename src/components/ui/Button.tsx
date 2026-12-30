@@ -1,13 +1,15 @@
-import React, { type ReactNode } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import React, { useState, type ReactNode } from 'react';
+import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { ChamferBox } from '@/components/ui/ChamferBox';
+import { useReducedMotion } from '@/components/ui/FadeSlideIn';
 import { COLORS } from '@/theme/tokens';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'bone' | 'secondary' | 'danger';
 
 interface ButtonProps {
   label: string;
+  sublabel?: string;
   onPress: () => void;
   variant?: ButtonVariant;
   icon?: ReactNode;
@@ -18,6 +20,7 @@ interface ButtonProps {
 
 export function Button({
   label,
+  sublabel,
   onPress,
   variant = 'primary',
   icon,
@@ -25,6 +28,18 @@ export function Button({
   disabled = false,
   className = '',
 }: ButtonProps) {
+  const reducedMotion = useReducedMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+
+  const animateTo = (value: number) => {
+    if (reducedMotion) return;
+    Animated.timing(scale, {
+      toValue: value,
+      duration: 90,
+      useNativeDriver: true,
+    }).start();
+  };
+
   const handlePress = () => {
     if (disabled) return;
     if (Platform.OS !== 'web') {
@@ -35,50 +50,77 @@ export function Button({
 
   const palette: Record<
     ButtonVariant,
-    { fill: string; stroke: string; textClass: string }
+    { fill: string; stroke: string; textClass: string; subClass: string }
   > = {
     primary: {
       fill: COLORS.amber,
       stroke: COLORS.amberLight,
       textClass: 'text-text-on-amber',
+      subClass: 'text-text-on-amber/75',
+    },
+    bone: {
+      fill: COLORS.bone,
+      stroke: COLORS.boneLight,
+      textClass: 'text-text-on-bone',
+      subClass: 'text-text-on-bone/75',
     },
     secondary: {
       fill: COLORS.graphite,
       stroke: COLORS.border,
       textClass: 'text-text',
+      subClass: 'text-text-secondary',
     },
     danger: {
       fill: COLORS.surfaceElevated,
       stroke: COLORS.error,
       textClass: 'text-error',
+      subClass: 'text-text-secondary',
     },
   };
 
   const current = palette[variant];
+  const splitLayout = Boolean(sublabel);
 
   return (
-    <Pressable
-      onPress={handlePress}
-      disabled={disabled}
-      accessibilityRole="button"
-      className={`active:opacity-80 ${disabled ? 'opacity-40' : ''} ${className}`}
-    >
-      <ChamferBox
-        chamfer={8}
-        fill={current.fill}
-        stroke={current.stroke}
-        strokeWidth={1.2}
+    <Animated.View style={{ transform: [{ scale }] }} className={className}>
+      <Pressable
+        onPress={handlePress}
+        onPressIn={() => animateTo(0.98)}
+        onPressOut={() => animateTo(1)}
+        disabled={disabled}
+        accessibilityRole="button"
+        className={disabled ? 'opacity-40' : ''}
       >
-        <View className="min-h-[48px] px-4 py-3 flex-row items-center justify-center gap-2.5">
-          {icon && <View>{icon}</View>}
-          <Text
-            className={`font-display text-[13px] tracking-[1.4px] uppercase ${current.textClass}`}
+        <ChamferBox
+          chamfer={10}
+          fill={current.fill}
+          stroke={current.stroke}
+          strokeWidth={1.2}
+        >
+          <View
+            className={`min-h-[48px] px-4 py-3 flex-row items-center ${
+              splitLayout ? 'justify-between' : 'justify-center'
+            } gap-2.5`}
           >
-            {label}
-          </Text>
-          {rightIcon && <View>{rightIcon}</View>}
-        </View>
-      </ChamferBox>
-    </Pressable>
+            <View className={`flex-row items-center gap-2.5 ${splitLayout ? 'flex-1' : ''}`}>
+              {icon && <View>{icon}</View>}
+              <View className={splitLayout ? 'flex-1' : ''}>
+                <Text
+                  className={`font-display text-[13px] tracking-[1.4px] uppercase ${current.textClass}`}
+                >
+                  {label}
+                </Text>
+                {sublabel && (
+                  <Text className={`font-sans text-[11px] mt-0.5 ${current.subClass}`}>
+                    {sublabel}
+                  </Text>
+                )}
+              </View>
+            </View>
+            {rightIcon && <View>{rightIcon}</View>}
+          </View>
+        </ChamferBox>
+      </Pressable>
+    </Animated.View>
   );
 }

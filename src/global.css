@@ -16,10 +16,13 @@
   --color-surface-elevated: #242428;
   --color-graphite: #30303A;
   --color-border: #3C3C46;
-  --color-amber: #D8963F;
+  --color-amber: #E8992F;
   --color-amber-light: #F0B35C;
+  --color-bone: #E8DFCC;
+  --color-bone-light: #F3ECDD;
   --color-text: #F4F1EA;
   --color-text-secondary: #A9A7AE;
   --color-error: #E5584A;
   --color-text-on-amber: #0D0D10;
+  --color-text-on-bone: #0D0D10;
 }

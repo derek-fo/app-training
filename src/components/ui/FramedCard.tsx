@@ -3,61 +3,121 @@ import { Text, View } from 'react-native';
 import { ChamferBox, Chevrons, DiagonalStripes } from '@/components/ui/ChamferBox';
 import { COLORS } from '@/theme/tokens';
 
+export type FramedCardVariant = 'surface' | 'amber' | 'bone';
+
 interface FramedCardProps {
   children: ReactNode;
+  variant?: FramedCardVariant;
   title?: string;
+  rightLabel?: string;
   rightSlot?: ReactNode;
   accent?: boolean;
+  showChevrons?: boolean;
   className?: string;
   bodyClassName?: string;
 }
 
 /**
- * Decorated HUD card with thin frame lines, chevrons and diagonal stripes.
- * Rule: use at most ONE FramedCard per screen.
+ * Chamfered HUD card with header strip, diagonal stripes and right label/tag.
+ * Supports solid amber (#E8992F) and solid bone (#E8DFCC) fills for visual hierarchy.
  */
 export function FramedCard({
   children,
+  variant = 'surface',
   title,
+  rightLabel,
   rightSlot,
   accent = false,
+  showChevrons = false,
   className = '',
   bodyClassName = '',
 }: FramedCardProps) {
-  const borderColor = accent ? COLORS.amber : COLORS.border;
+  const isSolid = variant === 'amber' || variant === 'bone';
+
+  const fill =
+    variant === 'amber'
+      ? COLORS.amber
+      : variant === 'bone'
+        ? COLORS.bone
+        : COLORS.surface;
+
+  const stroke =
+    variant === 'amber'
+      ? COLORS.amberLight
+      : variant === 'bone'
+        ? COLORS.boneLight
+        : accent
+          ? COLORS.amber
+          : COLORS.border;
+
+  const stripeColor = isSolid
+    ? COLORS.textOnAmber
+    : accent
+      ? COLORS.amber
+      : COLORS.textSecondary;
+
+  const headerDivider = isSolid ? 'rgba(13, 13, 16, 0.18)' : COLORS.border;
+  const headerTextClass = isSolid ? 'text-text-on-amber' : 'text-text';
+  const rightLabelClass = isSolid
+    ? 'text-text-on-amber/80'
+    : accent
+      ? 'text-amber-light'
+      : 'text-text-secondary';
+
+  const hasHeader = Boolean(title || rightLabel || rightSlot || showChevrons);
 
   return (
     <ChamferBox
-      chamfer={12}
-      fill={COLORS.surface}
-      stroke={borderColor}
-      strokeWidth={1.2}
+      chamfer={isSolid ? 15 : 12}
+      fill={fill}
+      stroke={stroke}
+      strokeWidth={isSolid ? 1.4 : 1.2}
       className={className}
     >
-      {/* Top thin frame accent line */}
-      <View
-        className="h-[2px] mx-3"
-        style={{ backgroundColor: accent ? COLORS.amber : COLORS.graphite }}
-      />
+      {!isSolid && accent && (
+        <View className="h-[3px] mx-3" style={{ backgroundColor: COLORS.amber }} />
+      )}
 
-      {title && (
-        <View className="flex-row items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-surface-elevated/60">
-          <View className="flex-row items-center gap-2.5 flex-1">
+      {hasHeader && (
+        <View
+          style={{ borderBottomWidth: 1, borderBottomColor: headerDivider }}
+          className="flex-row items-center justify-between gap-2 px-3.5 py-2.5"
+        >
+          <View className="flex-row items-center gap-2 flex-1 overflow-hidden">
             <DiagonalStripes
-              color={accent ? COLORS.amber : COLORS.border}
-              width={36}
-              height={7}
-              count={6}
+              color={stripeColor}
+              width={44}
+              height={9}
+              count={7}
             />
-            <Text
-              numberOfLines={1}
-              className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase flex-1"
-            >
-              {title}
-            </Text>
+            {title && (
+              <Text
+                numberOfLines={1}
+                className={`font-display-semi text-[11px] tracking-[1.2px] uppercase flex-1 ${headerTextClass}`}
+              >
+                {title}
+              </Text>
+            )}
           </View>
 
-          {rightSlot ?? <Chevrons color={accent ? COLORS.amber : COLORS.textSecondary} size={9} count={3} />}
+          <View className="flex-row items-center gap-2 shrink-0">
+            {rightLabel && (
+              <Text
+                numberOfLines={1}
+                className={`font-mono-bold text-[10px] tracking-[1.1px] uppercase ${rightLabelClass}`}
+              >
+                {rightLabel}
+              </Text>
+            )}
+            {showChevrons && (
+              <Chevrons
+                color={isSolid ? COLORS.textOnAmber : COLORS.amber}
+                size={9}
+                count={3}
+              />
+            )}
+            {rightSlot}
+          </View>
         </View>
       )}
 
