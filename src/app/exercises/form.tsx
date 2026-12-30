@@ -30,6 +30,7 @@ import { COLORS } from '@/theme/tokens';
 
 interface FormErrors {
   name?: string;
+  group?: string;
   subgroup?: string;
   form?: string;
 }
@@ -45,7 +46,7 @@ export default function ExerciseFormScreen() {
   const [alreadyUsed, setAlreadyUsed] = useState(false);
 
   const [name, setName] = useState(initialName ?? '');
-  const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>('peito');
+  const [muscleGroup, setMuscleGroup] = useState<MuscleGroup | null>(null);
   const [muscleSubgroup, setMuscleSubgroup] = useState<ArmSubgroup | null>(null);
   const [exerciseType, setExerciseType] = useState<ExerciseType>('carga_reps');
   const [equipment, setEquipment] = useState('');
@@ -121,9 +122,13 @@ export default function ExerciseFormScreen() {
 
   const handleSelectGroup = (next: MuscleGroup) => {
     setMuscleGroup(next);
+    setErrors((prev) => ({
+      ...prev,
+      group: undefined,
+      subgroup: next !== 'braco' ? undefined : prev.subgroup,
+    }));
     if (next !== 'braco') {
       setMuscleSubgroup(null);
-      setErrors((prev) => ({ ...prev, subgroup: undefined }));
     }
   };
 
@@ -142,11 +147,14 @@ export default function ExerciseFormScreen() {
     if (!name.trim()) {
       nextErrors.name = 'Informe o nome do exercício.';
     }
+    if (!muscleGroup) {
+      nextErrors.group = 'Selecione o grupo muscular.';
+    }
     if (muscleGroup === 'braco' && !muscleSubgroup) {
       nextErrors.subgroup = 'Selecione Bíceps ou Tríceps.';
     }
 
-    if (Object.keys(nextErrors).length > 0) {
+    if (Object.keys(nextErrors).length > 0 || !muscleGroup) {
       setErrors(nextErrors);
       return;
     }
@@ -279,7 +287,9 @@ export default function ExerciseFormScreen() {
                           className={`min-h-[48px] px-3.5 justify-center border active:opacity-80 ${
                             active
                               ? 'bg-amber border-amber-light'
-                              : 'bg-surface-elevated border-border'
+                              : errors.group
+                                ? 'bg-surface-elevated border-error'
+                                : 'bg-surface-elevated border-border'
                           }`}
                         >
                           <Text
@@ -293,6 +303,11 @@ export default function ExerciseFormScreen() {
                       );
                     })}
                   </View>
+                  {errors.group && (
+                    <Text className="font-sans text-[12px] text-error">
+                      {errors.group}
+                    </Text>
+                  )}
                 </View>
 
                 {/* Subgroup — mandatory ONLY for Braço */}

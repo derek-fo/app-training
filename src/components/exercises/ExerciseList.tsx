@@ -57,11 +57,18 @@ export function ExerciseList({
   };
 
   const sections = useMemo<ExerciseSection[]>(() => {
-    // Search looks across ALL groups even when group filters are active
+    // Search looks across ALL groups (name, group, subgroup, equipment) even when group filters are active
     const filtered = isSearching
-      ? exercises.filter((ex) =>
-          normalizeSearchText(ex.name).includes(normalizedQuery),
-        )
+      ? exercises.filter((ex) => {
+          const groupText = MUSCLE_GROUP_LABEL[ex.muscleGroup];
+          const subgroupText = ex.muscleSubgroup
+            ? ARM_SUBGROUP_LABEL[ex.muscleSubgroup]
+            : '';
+          const searchable = normalizeSearchText(
+            `${ex.name} ${groupText} ${subgroupText} ${ex.equipment}`,
+          );
+          return searchable.includes(normalizedQuery);
+        })
       : selectedGroups.length > 0
         ? exercises.filter((ex) => selectedGroups.includes(ex.muscleGroup))
         : exercises;
@@ -126,7 +133,7 @@ export function ExerciseList({
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Buscar exercício por nome..."
+          placeholder="Buscar por nome, grupo ou equipamento..."
           placeholderTextColor={COLORS.textSecondary}
           returnKeyType="search"
           autoCorrect={false}

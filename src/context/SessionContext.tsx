@@ -15,6 +15,7 @@ interface SessionContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   hasAccount: boolean;
+  accountEmail: string | null;
   isHydrating: boolean;
   initError: string | null;
   login: (input: {
@@ -37,6 +38,7 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [hasAccount, setHasAccount] = useState(false);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [isHydrating, setIsHydrating] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
 
@@ -50,6 +52,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setUser(restored.user);
         setHasAccount(restored.hasAccount);
+        setAccountEmail(restored.accountEmail);
       } catch (error: unknown) {
         if (!active) return;
         setInitError(
@@ -79,6 +82,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!result.ok) return result;
       setUser(result.user);
       setHasAccount(true);
+      setAccountEmail(result.user.email);
       return { ok: true as const };
     },
     [],
@@ -90,6 +94,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!result.ok) return result;
       setUser(result.user);
       setHasAccount(true);
+      setAccountEmail(result.user.email);
       return { ok: true as const };
     },
     [],
@@ -109,6 +114,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user,
       isAuthenticated: user !== null,
       hasAccount,
+      accountEmail,
       isHydrating,
       initError,
       login,
@@ -116,7 +122,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       resetPassword,
       signOut,
     }),
-    [user, hasAccount, isHydrating, initError, login, register, resetPassword, signOut],
+    [
+      user,
+      hasAccount,
+      accountEmail,
+      isHydrating,
+      initError,
+      login,
+      register,
+      resetPassword,
+      signOut,
+    ],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

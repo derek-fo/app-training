@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowLeft, Check, ShieldAlert } from 'lucide-react-native';
+import { ArrowLeft, Check, Mail, ShieldAlert } from 'lucide-react-native';
 import { Button, FadeSlideIn, FramedCard, Screen, SectionTitle, TextField } from '@/components/ui';
 import { APP_INFO } from '@/config/app';
 import { useSession } from '@/context/SessionContext';
@@ -23,7 +23,7 @@ interface FieldErrors {
 }
 
 export default function ForgotPasswordScreen() {
-  const { resetPassword } = useSession();
+  const { accountEmail, resetPassword } = useSession();
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -130,7 +130,7 @@ export default function ForgotPasswordScreen() {
               </View>
             </FadeSlideIn>
 
-            {/* Local-only Notice (Solid Bone Block) */}
+            {/* Local-only Notice + Account Email (Solid Bone Block) */}
             <FadeSlideIn delay={50}>
               <FramedCard
                 variant="bone"
@@ -138,12 +138,28 @@ export default function ForgotPasswordScreen() {
                 rightLabel="100% LOCAL"
                 showChevrons
               >
-                <View className="flex-row items-start gap-3">
-                  <ShieldAlert size={20} color={COLORS.textOnBone} />
-                  <Text className="font-sans text-[13px] leading-[19px] text-text-on-bone flex-1">
-                    Este app funciona sem servidor. Você pode criar uma nova senha agora após
-                    confirmar abaixo. Nenhum treino ou dado salvo será apagado.
-                  </Text>
+                <View className="gap-3">
+                  <View className="flex-row items-start gap-3">
+                    <ShieldAlert size={20} color={COLORS.textOnBone} />
+                    <Text className="font-sans text-[13px] leading-[19px] text-text-on-bone flex-1">
+                      Este app funciona sem servidor. Você pode criar uma nova senha agora após
+                      confirmar abaixo. Nenhum treino ou dado salvo será apagado.
+                    </Text>
+                  </View>
+
+                  {accountEmail && (
+                    <View className="pt-2.5 border-t border-text-on-bone/20 gap-1">
+                      <Text className="font-display-semi text-[10px] tracking-[1.2px] text-text-on-bone/75 uppercase">
+                        E-MAIL DA CONTA LOCAL
+                      </Text>
+                      <View className="flex-row items-center gap-2">
+                        <Mail size={14} color={COLORS.textOnBone} />
+                        <Text className="font-mono-bold text-[13px] text-text-on-bone flex-1">
+                          {accountEmail}
+                        </Text>
+                      </View>
+                    </View>
+                  )}
                 </View>
               </FramedCard>
             </FadeSlideIn>

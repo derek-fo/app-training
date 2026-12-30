@@ -19,25 +19,36 @@ function toAuthUser(record: UserRecord): AuthUser {
 }
 
 export const authService = {
-  async restoreState(): Promise<{ user: AuthUser | null; hasAccount: boolean }> {
-    const hasAccount = await userRepository.hasAnyUser();
-    if (!hasAccount) {
+  async restoreState(): Promise<{
+    user: AuthUser | null;
+    hasAccount: boolean;
+    accountEmail: string | null;
+  }> {
+    const current = await userRepository.getCurrent();
+    if (!current) {
       await sessionStorage.clear();
-      return { user: null, hasAccount: false };
+      return { user: null, hasAccount: false, accountEmail: null };
     }
 
     const storedUserId = await sessionStorage.getUserId();
     if (!storedUserId) {
-      return { user: null, hasAccount: true };
+      return { user: null, hasAccount: true, accountEmail: current.email };
     }
 
-    const record = await userRepository.getById(storedUserId);
+    const record =
+      current.id === storedUserId
+        ? current
+        : await userRepository.getById(storedUserId);
     if (!record) {
       await sessionStorage.clear();
-      return { user: null, hasAccount: true };
+      return { user: null, hasAccount: true, accountEmail: current.email };
     }
 
-    return { user: toAuthUser(record), hasAccount: true };
+    return {
+      user: toAuthUser(record),
+      hasAccount: true,
+      accountEmail: record.email,
+    };
   },
 
   async register(input: {
