@@ -11,7 +11,7 @@ import {
 import type { MuscleGroup } from '@/db/types';
 import {
   getLocalExerciseImageUri,
-  invalidateExerciseImage,
+  requestExerciseImageRepair,
   subscribeExerciseImage,
 } from '@/features/exercises/imageCache';
 import { COLORS } from '@/theme/tokens';
@@ -103,7 +103,7 @@ export function ExerciseImage({
         onError={() => {
           setFailedUri(uri);
           if (Platform.OS !== 'web') {
-            invalidateExerciseImage(relativePath);
+            requestExerciseImageRepair(relativePath);
           }
         }}
       />
