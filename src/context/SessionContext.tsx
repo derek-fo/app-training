@@ -7,9 +7,13 @@ import React, {
   useState,
   type ReactNode,
 } from 'react';
+import { AppState } from 'react-native';
 import { initializeDatabase } from '@/db/client';
 import { authService, type AuthUser } from '@/features/auth/authService';
-import { startExerciseImageSync } from '@/features/exercises/imageCache';
+import {
+  startExerciseImageSync,
+  stopExerciseImageSync,
+} from '@/features/exercises/imageCache';
 
 interface SessionContextValue {
   user: AuthUser | null;
@@ -71,9 +75,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (user !== null) {
-      startExerciseImageSync();
+    if (user === null) {
+      stopExerciseImageSync();
+      return;
     }
+
+    startExerciseImageSync({ resetBackoff: true });
+
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        startExerciseImageSync({ resetBackoff: true });
+      }
+    });
+
+    return () => {
+      sub.remove();
+    };
   }, [user]);
 
   const login = useCallback(

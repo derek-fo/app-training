@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Platform, View } from 'react-native';
 import {
   Activity,
   Dumbbell,
@@ -11,6 +11,7 @@ import {
 import type { MuscleGroup } from '@/db/types';
 import {
   getLocalExerciseImageUri,
+  invalidateExerciseImage,
   subscribeExerciseImage,
 } from '@/features/exercises/imageCache';
 import { COLORS } from '@/theme/tokens';
@@ -99,7 +100,12 @@ export function ExerciseImage({
         source={{ uri }}
         style={{ width: fullWidth ? '100%' : boxWidth, height: boxHeight }}
         resizeMode="cover"
-        onError={() => setFailedUri(uri)}
+        onError={() => {
+          setFailedUri(uri);
+          if (Platform.OS !== 'web') {
+            invalidateExerciseImage(relativePath);
+          }
+        }}
       />
     </View>
   );

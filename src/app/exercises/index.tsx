@@ -6,6 +6,7 @@ import { ExerciseList } from '@/components/exercises/ExerciseList';
 import { Button, Screen, SectionTitle } from '@/components/ui';
 import { exerciseRepository } from '@/db/repositories';
 import type { ExerciseRecord } from '@/db/types';
+import { startExerciseImageSync } from '@/features/exercises/imageCache';
 import { COLORS } from '@/theme/tokens';
 
 export default function ExercisesScreen() {
@@ -24,6 +25,7 @@ export default function ExercisesScreen() {
   useFocusEffect(
     useCallback(() => {
       loadData().catch(() => {});
+      startExerciseImageSync({ resetBackoff: true });
     }, [loadData]),
   );
 
