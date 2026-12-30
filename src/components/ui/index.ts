@@ -2,6 +2,7 @@ export { Badge, type BadgeVariant } from './Badge';
 export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { ChamferBox, Chevrons, DiagonalStripes } from './ChamferBox';
+export { DialogModal, type DialogAction } from './DialogModal';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { FadeSlideIn, useReducedMotion } from './FadeSlideIn';

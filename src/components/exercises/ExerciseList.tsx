@@ -30,6 +30,9 @@ export interface ExerciseListProps {
   onPressExercise: (exercise: ExerciseRecord) => void;
   onCreateExercise?: (initialName?: string) => void;
   renderRightAccessory?: (exercise: ExerciseRecord) => ReactNode;
+  isItemSelected?: (exercise: ExerciseRecord) => boolean;
+  selectedGroups?: MuscleGroup[];
+  onChangeSelectedGroups?: (groups: MuscleGroup[]) => void;
   headerSlot?: ReactNode;
   emptyTitle?: string;
   emptyDescription?: string;
@@ -40,12 +43,28 @@ export function ExerciseList({
   onPressExercise,
   onCreateExercise,
   renderRightAccessory,
+  isItemSelected,
+  selectedGroups: controlledGroups,
+  onChangeSelectedGroups,
   headerSlot,
   emptyTitle = 'Nenhum exercício encontrado',
   emptyDescription = 'Tente outro termo de busca ou cadastre um exercício próprio.',
 }: ExerciseListProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedGroups, setSelectedGroups] = useState<MuscleGroup[]>([]);
+  const [internalGroups, setInternalGroups] = useState<MuscleGroup[]>([]);
+
+  const selectedGroups = controlledGroups ?? internalGroups;
+  const setSelectedGroups = (
+    next: MuscleGroup[] | ((prev: MuscleGroup[]) => MuscleGroup[]),
+  ) => {
+    const resolved =
+      typeof next === 'function' ? next(selectedGroups) : next;
+    if (onChangeSelectedGroups) {
+      onChangeSelectedGroups(resolved);
+    } else {
+      setInternalGroups(resolved);
+    }
+  };
 
   const normalizedQuery = normalizeSearchText(searchQuery);
   const isSearching = normalizedQuery.length > 0;
@@ -233,14 +252,16 @@ export function ExerciseList({
           item.muscleGroup === 'braco' && item.muscleSubgroup
             ? `${MUSCLE_GROUP_LABEL.braco} · ${ARM_SUBGROUP_LABEL[item.muscleSubgroup]}`
             : MUSCLE_GROUP_LABEL[item.muscleGroup];
+        const selected = isItemSelected ? isItemSelected(item) : false;
 
         return (
           <Pressable
             onPress={() => onPressExercise(item)}
             accessibilityRole="button"
+            accessibilityState={isItemSelected ? { selected } : undefined}
             className="mb-2.5 active:opacity-80"
           >
-            <Card bodyClassName="p-2.5">
+            <Card active={selected} bodyClassName="p-2.5">
               <View className="flex-row items-center gap-3 min-h-[68px]">
                 <ExerciseImage
                   relativePath={item.imageUri}

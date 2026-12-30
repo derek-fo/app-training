@@ -90,6 +90,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="exercises" />
+        <Stack.Screen name="workouts" />
       </Stack.Protected>
 
       <Stack.Protected guard={isAuthenticated && __DEV__}>
