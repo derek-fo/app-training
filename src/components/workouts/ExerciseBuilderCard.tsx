@@ -23,7 +23,11 @@ import {
   MUSCLE_GROUP_LABEL,
 } from '@/features/exercises/labels';
 import type { DraftExerciseItem, DraftSetItem } from '@/features/workouts/types';
-import { formatRestSeconds, parseRestSeconds } from '@/features/workouts/validation';
+import {
+  formatRestSeconds,
+  parseRestSeconds,
+  WORKOUT_LIMITS,
+} from '@/features/workouts/validation';
 import { COLORS } from '@/theme/tokens';
 
 interface ExerciseBuilderCardProps {
@@ -85,6 +89,10 @@ function ExerciseBuilderCardComponent({
 
   const restParsed = parseRestSeconds(item.restSecondsText);
   const restDisplay = restParsed.ok ? formatRestSeconds(restParsed.value) : '';
+  const canDecreaseRest =
+    !restParsed.ok || restParsed.value > WORKOUT_LIMITS.MIN_REST_SECONDS;
+  const canIncreaseRest =
+    !restParsed.ok || restParsed.value < WORKOUT_LIMITS.MAX_REST_SECONDS;
 
   const cardCode = `#${String(position + 1).padStart(2, '0')}`;
   const rightHeaderLabel =
@@ -236,9 +244,12 @@ function ExerciseBuilderCardComponent({
           <View className="flex-row items-center gap-2 min-w-0">
             <Pressable
               onPress={() => onStepRest(item.clientId, -15)}
+              disabled={!canDecreaseRest}
               accessibilityRole="button"
               accessibilityLabel={`Diminuir descanso de ${exerciseName}`}
-              className="shrink-0 min-w-[44px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center active:opacity-75"
+              className={`shrink-0 min-w-[44px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center ${
+                canDecreaseRest ? 'active:opacity-75' : 'opacity-35'
+              }`}
             >
               <Minus size={15} color={COLORS.text} />
             </Pressable>
@@ -261,9 +272,12 @@ function ExerciseBuilderCardComponent({
 
             <Pressable
               onPress={() => onStepRest(item.clientId, 15)}
+              disabled={!canIncreaseRest}
               accessibilityRole="button"
               accessibilityLabel={`Aumentar descanso de ${exerciseName}`}
-              className="shrink-0 min-w-[44px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center active:opacity-75"
+              className={`shrink-0 min-w-[44px] min-h-[44px] bg-surface-elevated border border-border items-center justify-center ${
+                canIncreaseRest ? 'active:opacity-75' : 'opacity-35'
+              }`}
             >
               <Plus size={15} color={COLORS.text} />
             </Pressable>

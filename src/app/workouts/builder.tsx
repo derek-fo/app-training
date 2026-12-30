@@ -70,6 +70,7 @@ import type {
 } from '@/features/workouts/types';
 import {
   buildRoutineContentSignature,
+  countNameChars,
   createDraftExerciseItem,
   createEmptyDraftSet,
   formatRestSeconds,
@@ -79,6 +80,7 @@ import {
   routineDetailToDraftPayload,
   shouldConfirmDeselectExercise,
   validateWorkoutDraft,
+  WORKOUT_LIMITS,
   type WorkoutValidationErrors,
 } from '@/features/workouts/validation';
 import { useNavigationLock } from '@/hooks/useNavigationLock';
@@ -98,7 +100,9 @@ function rebuildValidationSummary(
   if (errors.name) summary.push(errors.name);
   if (errors.exercises) summary.push(errors.exercises);
   for (const msg of Object.values(errors.itemErrors)) {
-    summary.push(msg);
+    for (const line of msg.split('\n')) {
+      if (line.trim()) summary.push(line);
+    }
   }
   if (summary.length === 0) return null;
   return {
@@ -648,10 +652,38 @@ export default function WorkoutBuilderScreen() {
     (clientId: string, deltaSeconds: number) => {
       updateItem(clientId, (item) => {
         const parsed = parseRestSeconds(item.restSecondsText);
-        const base = parsed.ok
-          ? parsed.value
-          : latestStateRef.current.defaultRestSeconds;
-        const next = Math.max(0, base + deltaSeconds);
+        if (!parsed.ok) {
+          const trimmed = item.restSecondsText.trim();
+          // Se o campo já tem número acima do limite (ex.: 4000), não altera para cima;
+          // se diminuir, aproxima do limite ou traz para 3600
+          if (/^\d+$/.test(trimmed)) {
+            const rawNum = Number(trimmed);
+            if (deltaSeconds > 0 && rawNum >= WORKOUT_LIMITS.MAX_REST_SECONDS) {
+              return item;
+            }
+            if (deltaSeconds < 0 && rawNum > WORKOUT_LIMITS.MAX_REST_SECONDS) {
+              return {
+                ...item,
+                restSecondsText: String(WORKOUT_LIMITS.MAX_REST_SECONDS),
+              };
+            }
+          }
+          const fallback = Math.min(
+            WORKOUT_LIMITS.MAX_REST_SECONDS,
+            Math.max(
+              WORKOUT_LIMITS.MIN_REST_SECONDS,
+              latestStateRef.current.defaultRestSeconds + deltaSeconds,
+            ),
+          );
+          return { ...item, restSecondsText: String(fallback) };
+        }
+        const next = Math.min(
+          WORKOUT_LIMITS.MAX_REST_SECONDS,
+          Math.max(
+            WORKOUT_LIMITS.MIN_REST_SECONDS,
+            parsed.value + deltaSeconds,
+          ),
+        );
         return { ...item, restSecondsText: String(next) };
       });
     },
@@ -1236,6 +1268,16 @@ export default function WorkoutBuilderScreen() {
                     autoCapitalize="sentences"
                     error={validationErrors?.name}
                   />
+
+                  <Text
+                    className={`font-mono text-[11px] self-end ${
+                      countNameChars(name) > WORKOUT_LIMITS.MAX_NAME_LENGTH
+                        ? 'text-error'
+                        : 'text-text-secondary'
+                    }`}
+                  >
+                    {countNameChars(name)}/{WORKOUT_LIMITS.MAX_NAME_LENGTH}
+                  </Text>
 
                   {visibleDuplicateName && (
                     <View className="bg-surface-elevated border border-amber px-3 py-2.5 flex-row items-center gap-2">

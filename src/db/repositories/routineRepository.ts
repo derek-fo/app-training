@@ -20,6 +20,10 @@ import type {
   RoutineSummary,
   SaveRoutineInput,
 } from '@/features/workouts/types';
+import {
+  countNameChars,
+  WORKOUT_LIMITS,
+} from '@/features/workouts/validation';
 
 interface RoutineRow {
   id: string;
@@ -115,19 +119,54 @@ function mapRoutineSet(row: RoutineSetRow): RoutineSetRecord {
 }
 
 function assertValidSaveInput(input: SaveRoutineInput): void {
-  if (!input.name.trim()) {
+  const nameLen = countNameChars(input.name);
+  if (nameLen < WORKOUT_LIMITS.MIN_NAME_LENGTH) {
     throw new Error('Informe o nome do treino.');
+  }
+  if (nameLen > WORKOUT_LIMITS.MAX_NAME_LENGTH) {
+    throw new Error(
+      `O nome do treino deve ter no máximo ${WORKOUT_LIMITS.MAX_NAME_LENGTH} caracteres.`,
+    );
   }
   if (input.exercises.length === 0) {
     throw new Error('Adicione pelo menos 1 exercício ao treino.');
   }
   for (const ex of input.exercises) {
-    if (!Number.isInteger(ex.restSeconds) || ex.restSeconds < 0) {
-      throw new Error('Tempo de descanso inválido.');
+    if (
+      !Number.isSafeInteger(ex.restSeconds) ||
+      ex.restSeconds < WORKOUT_LIMITS.MIN_REST_SECONDS ||
+      ex.restSeconds > WORKOUT_LIMITS.MAX_REST_SECONDS
+    ) {
+      throw new Error('Tempo de descanso fora do limite permitido (0 a 3600 s).');
     }
     const workingCount = ex.sets.filter((s) => s.setKind === 'working').length;
     if (workingCount === 0) {
       throw new Error('Cada exercício precisa de pelo menos 1 série válida.');
+    }
+    for (const s of ex.sets) {
+      if (
+        s.weightKg !== null &&
+        (!Number.isFinite(s.weightKg) ||
+          s.weightKg < 0 ||
+          s.weightKg > WORKOUT_LIMITS.MAX_WEIGHT_KG)
+      ) {
+        throw new Error('Peso fora do limite permitido (0 a 999,99 kg).');
+      }
+      if (
+        s.reps !== null &&
+        (!Number.isSafeInteger(s.reps) ||
+          s.reps < WORKOUT_LIMITS.MIN_REPS ||
+          s.reps > WORKOUT_LIMITS.MAX_REPS)
+      ) {
+        throw new Error('Repetições fora do limite permitido (1 a 999).');
+      }
+      if (
+        s.durationSeconds !== null &&
+        (!Number.isSafeInteger(s.durationSeconds) ||
+          s.durationSeconds < WORKOUT_LIMITS.MIN_DURATION_SECONDS)
+      ) {
+        throw new Error('Tempo da série inválido.');
+      }
     }
   }
 }

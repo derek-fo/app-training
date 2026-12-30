@@ -10,17 +10,56 @@ import type {
   SaveRoutineSetInput,
 } from '@/features/workouts/types';
 
+export const WORKOUT_LIMITS = {
+  MAX_WEIGHT_KG: 999.99,
+  MAX_WEIGHT_DECIMALS: 2,
+  MIN_REPS: 1,
+  MAX_REPS: 999,
+  MIN_DURATION_SECONDS: 1,
+  MAX_SAFE_DURATION_SECONDS: Number.MAX_SAFE_INTEGER,
+  MIN_REST_SECONDS: 0,
+  MAX_REST_SECONDS: 3600,
+  MIN_NAME_LENGTH: 1,
+  MAX_NAME_LENGTH: 60,
+} as const;
+
 export interface ParseResult<T> {
   ok: boolean;
   value: T;
   error?: string;
 }
 
+export function countNameChars(raw: string): number {
+  return Array.from(raw.trim()).length;
+}
+
+function numberToPlainDecimalString(value: number): string {
+  const str = String(value);
+  if (!/[eE]/.test(str)) {
+    return str;
+  }
+  const sign = value < 0 ? '-' : '';
+  const abs = Math.abs(value);
+  const [coeffStr, expStr] = abs.toExponential().split('e');
+  const exp = Number.parseInt(expStr, 10);
+  const [intPart, fracPart = ''] = coeffStr.split('.');
+  const digits = intPart + fracPart;
+  const decimalPos = intPart.length + exp;
+
+  if (decimalPos <= 0) {
+    return `${sign}0.${'0'.repeat(-decimalPos)}${digits}`;
+  }
+  if (decimalPos >= digits.length) {
+    return `${sign}${digits}${'0'.repeat(decimalPos - digits.length)}`;
+  }
+  return `${sign}${digits.slice(0, decimalPos)}.${digits.slice(decimalPos)}`;
+}
+
 export function formatWeightKg(value: number | null): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return '';
   }
-  return String(value).replace('.', ',');
+  return numberToPlainDecimalString(value).replace('.', ',');
 }
 
 export function formatWeightKgDisplay(value: number | null): string {
@@ -44,68 +83,165 @@ export function formatRestSeconds(seconds: number): string {
   return secs === 0 ? `${mins} min` : `${mins}m ${secs}s`;
 }
 
-export function parseWeightKg(raw: string): ParseResult<number | null> {
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return { ok: true, value: null };
-  }
-
-  if (!/^\d+([.,]\d+)?$/.test(trimmed)) {
-    return {
-      ok: false,
-      value: null,
-      error: 'Informe um peso válido (ex: 2,5).',
-    };
-  }
-
-  const parsed = Number(trimmed.replace(',', '.'));
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return {
-      ok: false,
-      value: null,
-      error: 'Informe um peso maior ou igual a zero.',
-    };
-  }
-
-  return { ok: true, value: parsed };
-}
-
-export function parseOptionalNonNegativeInt(
+/**
+ * RN-73 / RN-80 / RN-81:
+ * Kg e carga extra: 0 a 999,99 com no máximo 2 casas decimais. Vazio -> null.
+ */
+export function parseWeightKg(
   raw: string,
-  fieldLabel: string,
+  fieldLabel: 'peso' | 'carga extra' = 'peso',
 ): ParseResult<number | null> {
   const trimmed = raw.trim();
   if (!trimmed) {
     return { ok: true, value: null };
   }
 
-  if (!/^\d+$/.test(trimmed)) {
+  const labelCap = fieldLabel === 'carga extra' ? 'A carga extra' : 'O peso';
+
+  if (!/^\d+([.,]\d+)?$/.test(trimmed)) {
     return {
       ok: false,
       value: null,
-      error: `Informe um número inteiro válido para ${fieldLabel}.`,
+      error: `Informe um valor válido para ${fieldLabel} (de 0 a 999,99 kg, com até 2 casas decimais).`,
     };
   }
 
-  const parsed = Number.parseInt(trimmed, 10);
+  const normalized = trimmed.replace(',', '.');
+  const dotIdx = normalized.indexOf('.');
+  if (dotIdx !== -1) {
+    const decimals = normalized.slice(dotIdx + 1);
+    if (decimals.length > WORKOUT_LIMITS.MAX_WEIGHT_DECIMALS) {
+      return {
+        ok: false,
+        value: null,
+        error: `${labelCap} aceita no máximo 2 casas decimais (limite de 0 a 999,99 kg).`,
+      };
+    }
+  }
+
+  const parsed = Number(normalized);
   if (!Number.isFinite(parsed) || parsed < 0) {
     return {
       ok: false,
       value: null,
-      error: `Informe um valor válido para ${fieldLabel}.`,
+      error: `${labelCap} deve ficar entre 0 e 999,99 kg.`,
+    };
+  }
+
+  if (parsed > WORKOUT_LIMITS.MAX_WEIGHT_KG) {
+    return {
+      ok: false,
+      value: null,
+      error: `${labelCap} deve ser no máximo 999,99 kg.`,
     };
   }
 
   return { ok: true, value: parsed };
 }
 
+/**
+ * RN-80 / RN-81:
+ * Reps: inteiro de 1 a 999. Vazio -> null. Zero não é permitido.
+ */
+export function parseReps(raw: string): ParseResult<number | null> {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: true, value: null };
+  }
+
+  if (!/^\d+$/.test(trimmed)) {
+    return {
+      ok: false,
+      value: null,
+      error: 'Informe um número inteiro de repetições entre 1 e 999.',
+    };
+  }
+
+  const canonical = trimmed.replace(/^0+/, '') || '0';
+  if (canonical === '0') {
+    return {
+      ok: false,
+      value: null,
+      error: 'Repetições devem ficar entre 1 e 999.',
+    };
+  }
+
+  if (canonical.length > 3) {
+    return {
+      ok: false,
+      value: null,
+      error: 'Repetições devem ficar entre 1 e 999.',
+    };
+  }
+
+  const parsed = Number.parseInt(canonical, 10);
+  if (
+    !Number.isSafeInteger(parsed) ||
+    parsed < WORKOUT_LIMITS.MIN_REPS ||
+    parsed > WORKOUT_LIMITS.MAX_REPS
+  ) {
+    return {
+      ok: false,
+      value: null,
+      error: 'Repetições devem ficar entre 1 e 999.',
+    };
+  }
+
+  return { ok: true, value: parsed };
+}
+
+/**
+ * RN-74 / RN-80 / RN-81 / E4-62 / E4-63:
+ * Tempo: inteiro >= 1 segundo, sem limite superior de regra. Vazio -> null.
+ * Rejeita apenas se o aparelho não conseguir armazenar o inteiro com exatidão (> MAX_SAFE_INTEGER).
+ */
+export function parseDurationSeconds(raw: string): ParseResult<number | null> {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: true, value: null };
+  }
+
+  if (!/^\d+$/.test(trimmed)) {
+    return {
+      ok: false,
+      value: null,
+      error: 'Informe o tempo em segundos como número inteiro a partir de 1.',
+    };
+  }
+
+  const canonical = trimmed.replace(/^0+/, '') || '0';
+  if (canonical === '0') {
+    return {
+      ok: false,
+      value: null,
+      error: 'O tempo mínimo é de 1 segundo.',
+    };
+  }
+
+  const parsed = Number(canonical);
+  if (!Number.isSafeInteger(parsed) || String(parsed) !== canonical) {
+    return {
+      ok: false,
+      value: null,
+      error:
+        'Este aparelho não consegue guardar um tempo tão grande com exatidão (máximo técnico: 9007199254740991 segundos).',
+    };
+  }
+
+  return { ok: true, value: parsed };
+}
+
+/**
+ * RN-80 / RN-81 / E4-64:
+ * Descanso: inteiro de 0 a 3600 segundos (60 minutos).
+ */
 export function parseRestSeconds(raw: string): ParseResult<number> {
   const trimmed = raw.trim();
   if (!trimmed) {
     return {
       ok: false,
       value: 0,
-      error: 'Informe o tempo de descanso em segundos.',
+      error: 'Informe o tempo de descanso (de 0 a 3600 segundos).',
     };
   }
 
@@ -113,16 +249,29 @@ export function parseRestSeconds(raw: string): ParseResult<number> {
     return {
       ok: false,
       value: 0,
-      error: 'O descanso deve ser um número inteiro em segundos.',
+      error: 'O descanso deve ser um número inteiro entre 0 e 3600 segundos (60 minutos).',
     };
   }
 
-  const parsed = Number.parseInt(trimmed, 10);
-  if (!Number.isFinite(parsed) || parsed < 0) {
+  const canonical = trimmed.replace(/^0+/, '') || '0';
+  if (canonical.length > 4) {
     return {
       ok: false,
       value: 0,
-      error: 'O descanso não pode ser negativo.',
+      error: 'O descanso deve ficar entre 0 e 3600 segundos (60 minutos).',
+    };
+  }
+
+  const parsed = Number.parseInt(canonical, 10);
+  if (
+    !Number.isSafeInteger(parsed) ||
+    parsed < WORKOUT_LIMITS.MIN_REST_SECONDS ||
+    parsed > WORKOUT_LIMITS.MAX_REST_SECONDS
+  ) {
+    return {
+      ok: false,
+      value: 0,
+      error: 'O descanso deve ficar entre 0 e 3600 segundos (60 minutos).',
     };
   }
 
@@ -266,9 +415,14 @@ export function validateWorkoutDraft(
   };
 
   const trimmedName = name.trim();
-  if (!trimmedName) {
+  const nameLength = countNameChars(name);
+  if (nameLength < WORKOUT_LIMITS.MIN_NAME_LENGTH) {
     errors.name = 'Informe o nome do treino.';
     errors.summary.push('Informe o nome do treino.');
+  } else if (nameLength > WORKOUT_LIMITS.MAX_NAME_LENGTH) {
+    const msg = `O nome do treino deve ter no máximo ${WORKOUT_LIMITS.MAX_NAME_LENGTH} caracteres (atual: ${nameLength}).`;
+    errors.name = msg;
+    errors.summary.push(msg);
   }
 
   if (items.length === 0) {
@@ -290,39 +444,40 @@ export function validateWorkoutDraft(
         ? `${baseName} (${labelInfo.occurrenceIndex}ª aparição)`
         : baseName;
 
+    const appearanceMessages: string[] = [];
+
     const restParsed = parseRestSeconds(item.restSecondsText);
-    if (!restParsed.ok) {
-      const msg = `${displayLabel}: ${restParsed.error}`;
-      errors.itemErrors[item.clientId] = msg;
-      errors.summary.push(msg);
-      continue;
+    if (!restParsed.ok && restParsed.error) {
+      appearanceMessages.push(`${displayLabel}: ${restParsed.error}`);
     }
 
     if (item.sets.length === 0) {
-      const msg = `${displayLabel}: adicione pelo menos 1 série válida.`;
-      errors.itemErrors[item.clientId] = msg;
-      errors.summary.push(msg);
-      continue;
-    }
-
-    const workingCount = item.sets.filter((s) => s.setKind === 'working').length;
-    if (workingCount === 0) {
-      const msg = `${displayLabel}: há apenas séries de aquecimento. Marque pelo menos 1 série como válida.`;
-      errors.itemErrors[item.clientId] = msg;
-      errors.summary.push(msg);
-      continue;
+      appearanceMessages.push(
+        `${displayLabel}: adicione pelo menos 1 série válida.`,
+      );
+    } else {
+      const workingCount = item.sets.filter((s) => s.setKind === 'working').length;
+      if (workingCount === 0) {
+        appearanceMessages.push(
+          `${displayLabel}: há apenas séries de aquecimento. Marque pelo menos 1 série como válida.`,
+        );
+      }
     }
 
     const parsedSets: SaveRoutineSetInput[] = [];
-    let setError: string | null = null;
 
     for (let idx = 0; idx < item.sets.length; idx += 1) {
       const s = item.sets[idx];
+      const setTag =
+        s.setKind === 'warmup'
+          ? `série ${idx + 1} · aquecimento`
+          : `série ${idx + 1}`;
+
       if (exerciseType === 'tempo') {
-        const dur = parseOptionalNonNegativeInt(s.durationText, 'tempo');
-        if (!dur.ok) {
-          setError = `${displayLabel} (série ${idx + 1}): ${dur.error}`;
-          break;
+        const dur = parseDurationSeconds(s.durationText);
+        if (!dur.ok && dur.error) {
+          appearanceMessages.push(`${displayLabel} (${setTag}): ${dur.error}`);
+          continue;
         }
         parsedSets.push({
           setKind: s.setKind,
@@ -331,28 +486,34 @@ export function validateWorkoutDraft(
           durationSeconds: dur.value,
         });
       } else {
-        const kg = parseWeightKg(s.weightText);
-        if (!kg.ok) {
-          setError = `${displayLabel} (série ${idx + 1}): ${kg.error}`;
-          break;
+        const weightLabel =
+          exerciseType === 'peso_corporal' ? 'carga extra' : 'peso';
+        const kg = parseWeightKg(s.weightText, weightLabel);
+        if (!kg.ok && kg.error) {
+          appearanceMessages.push(`${displayLabel} (${setTag}): ${kg.error}`);
         }
-        const reps = parseOptionalNonNegativeInt(s.repsText, 'repetições');
-        if (!reps.ok) {
-          setError = `${displayLabel} (série ${idx + 1}): ${reps.error}`;
-          break;
+
+        const reps = parseReps(s.repsText);
+        if (!reps.ok && reps.error) {
+          appearanceMessages.push(`${displayLabel} (${setTag}): ${reps.error}`);
         }
-        parsedSets.push({
-          setKind: s.setKind,
-          weightKg: kg.value,
-          reps: reps.value,
-          durationSeconds: null,
-        });
+
+        if (kg.ok && reps.ok) {
+          parsedSets.push({
+            setKind: s.setKind,
+            weightKg: kg.value,
+            reps: reps.value,
+            durationSeconds: null,
+          });
+        }
       }
     }
 
-    if (setError) {
-      errors.itemErrors[item.clientId] = setError;
-      errors.summary.push(setError);
+    if (appearanceMessages.length > 0) {
+      errors.itemErrors[item.clientId] = appearanceMessages.join('\n');
+      for (const msg of appearanceMessages) {
+        errors.summary.push(msg);
+      }
       continue;
     }
 
@@ -377,18 +538,23 @@ export function validateWorkoutDraft(
 }
 
 function normalizeDecimalForCompare(raw: string): string {
-  const parsed = parseWeightKg(raw);
-  if (parsed.ok) {
-    return parsed.value === null ? '' : String(parsed.value);
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^\d+([.,]\d+)?$/.test(trimmed)) {
+    const normalized = trimmed.replace(',', '.');
+    const parsed = Number(normalized);
+    if (Number.isFinite(parsed) && numberToPlainDecimalString(parsed) === normalized) {
+      return normalized;
+    }
   }
-  return raw.trim();
+  return trimmed;
 }
 
 function normalizeIntForCompare(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
   if (/^\d+$/.test(trimmed)) {
-    return String(Number.parseInt(trimmed, 10));
+    return trimmed.replace(/^0+/, '') || '0';
   }
   return trimmed;
 }
