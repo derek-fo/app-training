@@ -1,14 +1,59 @@
-import React, { useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { User } from 'lucide-react-native';
-import { Button, EmptyState, Screen, SectionTitle } from '@/components/ui';
+import React, { useCallback, useRef, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { Eye, LogOut, Mail } from 'lucide-react-native';
+import {
+  Button,
+  FadeSlideIn,
+  FramedCard,
+  MetricGrid,
+  Screen,
+  SectionTitle,
+} from '@/components/ui';
 import { useSession } from '@/context/SessionContext';
+import { settingsRepository, weeklyGoalRepository } from '@/db/repositories';
 import { COLORS } from '@/theme/tokens';
 
+interface ProfileSettingsState {
+  defaultRestSeconds: number;
+  progressionRepsThreshold: number;
+  weeklyGoalDays: number | null;
+}
+
 export default function ProfileScreen() {
-  const { signOut } = useSession();
+  const { user, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
   const signingOutRef = useRef(false);
+  const [prefs, setPrefs] = useState<ProfileSettingsState>({
+    defaultRestSeconds: 90,
+    progressionRepsThreshold: 12,
+    weeklyGoalDays: null,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      const load = async () => {
+        const [settings, goal] = await Promise.all([
+          settingsRepository.get(),
+          weeklyGoalRepository.getGoalEffectiveForWeek(),
+        ]);
+        if (!active) return;
+
+        setPrefs({
+          defaultRestSeconds: settings.defaultRestSeconds,
+          progressionRepsThreshold: settings.progressionRepsThreshold,
+          weeklyGoalDays: goal?.targetDays ?? null,
+        });
+      };
+
+      load().catch(() => {});
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const handleSignOut = async () => {
     if (signingOutRef.current) return;
@@ -28,22 +73,106 @@ export default function ProfileScreen() {
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="px-5 pt-4 gap-5 max-w-[560px] w-full self-center">
-          <SectionTitle title="Perfil" />
+        <View className="px-4 pt-4 gap-4 max-w-[560px] w-full self-center">
+          <FadeSlideIn delay={0}>
+            <SectionTitle overline="CONTA E AJUSTES" title="Perfil" />
+          </FadeSlideIn>
 
-          <EmptyState
-            cardTitle="CONTA LOCAL"
-            icon={<User size={20} color={COLORS.amber} />}
-            title="Perfil não configurado"
-            description="As configurações de conta, descanso padrão e meta semanal ficarão disponíveis aqui nas próximas etapas."
-          />
+          {/* Solid Bone User Block */}
+          <FadeSlideIn delay={50}>
+            <FramedCard
+              variant="bone"
+              title="CONTA LOCAL"
+              rightLabel="APARELHO"
+              showChevrons
+            >
+              <View className="gap-2">
+                <Text
+                  numberOfLines={2}
+                  className="font-display text-[28px] leading-[32px] text-text-on-bone"
+                >
+                  {user?.name || 'Usuário'}
+                </Text>
+                <View className="flex-row items-center gap-2 pt-1.5 border-t border-text-on-bone/20">
+                  <Mail size={14} color={COLORS.textOnBone} />
+                  <Text
+                    numberOfLines={1}
+                    className="font-mono text-[12px] text-text-on-bone/85 flex-1"
+                  >
+                    {user?.email || '—'}
+                  </Text>
+                </View>
+              </View>
+            </FramedCard>
+          </FadeSlideIn>
 
-          <Button
-            label={signingOut ? 'SAINDO...' : 'SAIR'}
-            variant="danger"
-            disabled={signingOut}
-            onPress={handleSignOut}
-          />
+          {/* Training Preferences */}
+          <FadeSlideIn delay={90}>
+            <FramedCard
+              title="PREFERÊNCIAS"
+              rightLabel="PADRÃO"
+              accent
+            >
+              <View className="gap-3">
+                <MetricGrid
+                  items={[
+                    { label: 'DESCANSO', value: `${prefs.defaultRestSeconds} s` },
+                    {
+                      label: 'REPS ALVO',
+                      value: String(prefs.progressionRepsThreshold),
+                      accent: true,
+                    },
+                    {
+                      label: 'META',
+                      value:
+                        prefs.weeklyGoalDays !== null
+                          ? `${prefs.weeklyGoalDays}/SEM`
+                          : '—',
+                    },
+                  ]}
+                />
+                <Text className="font-sans text-[12px] leading-[18px] text-text-secondary">
+                  A edição de descanso padrão, reps para sugerir carga e meta semanal entra nas
+                  próximas etapas.
+                </Text>
+              </View>
+            </FramedCard>
+          </FadeSlideIn>
+
+          {/* DEV-only Visual Showcase (Vitrine) */}
+          {__DEV__ && (
+            <FadeSlideIn delay={130}>
+              <FramedCard
+                title="REVISÃO VISUAL"
+                rightLabel="DEV"
+              >
+                <View className="gap-3">
+                  <Text className="font-sans text-[13px] leading-[18px] text-text-secondary">
+                    Tela temporária com dados de exemplo fixos para aprovar o visual das próximas
+                    etapas. Não lê nem grava no banco.
+                  </Text>
+                  <Button
+                    label="VITRINE"
+                    sublabel="Início preenchido, treino ativo e resumo"
+                    variant="primary"
+                    icon={<Eye size={17} color={COLORS.textOnAmber} />}
+                    onPress={() => router.push('/vitrine')}
+                  />
+                </View>
+              </FramedCard>
+            </FadeSlideIn>
+          )}
+
+          {/* Sign Out */}
+          <FadeSlideIn delay={160}>
+            <Button
+              label={signingOut ? 'SAINDO...' : 'SAIR'}
+              variant="danger"
+              disabled={signingOut}
+              icon={<LogOut size={17} color={COLORS.error} />}
+              onPress={handleSignOut}
+            />
+          </FadeSlideIn>
         </View>
       </ScrollView>
     </Screen>

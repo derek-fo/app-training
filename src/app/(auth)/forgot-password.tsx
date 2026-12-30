@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowLeft, Check, ShieldAlert } from 'lucide-react-native';
-import { Button, Card, FramedCard, Screen, SectionTitle, TextField } from '@/components/ui';
+import { Button, FadeSlideIn, FramedCard, Screen, SectionTitle, TextField } from '@/components/ui';
 import { APP_INFO } from '@/config/app';
 import { useSession } from '@/context/SessionContext';
 import { MIN_PASSWORD_LENGTH } from '@/features/auth/validation';
@@ -97,51 +97,56 @@ export default function ForgotPasswordScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1 justify-between px-5 py-4 max-w-[520px] w-full self-center gap-5">
+          <View className="flex-1 justify-between px-4 py-4 max-w-[520px] w-full self-center gap-4">
             {/* Top Bar + Header */}
-            <View className="gap-4">
-              <View className="flex-row items-center justify-between pb-2 border-b border-border">
-                <Pressable
-                  onPress={handleBack}
-                  accessibilityRole="button"
-                  className="min-h-[48px] flex-row items-center gap-2 pr-4 active:opacity-70"
-                >
-                  <ArrowLeft size={18} color={COLORS.text} />
-                  <Text className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase">
-                    VOLTAR
-                  </Text>
-                </Pressable>
+            <FadeSlideIn delay={0}>
+              <View className="gap-4">
+                <View className="flex-row items-center justify-between pb-2 border-b border-border">
+                  <Pressable
+                    onPress={handleBack}
+                    accessibilityRole="button"
+                    className="min-h-[48px] flex-row items-center gap-2 pr-4 active:opacity-70"
+                  >
+                    <ArrowLeft size={18} color={COLORS.text} />
+                    <Text className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase">
+                      VOLTAR
+                    </Text>
+                  </Pressable>
 
-                <Text className="font-display text-[14px] tracking-[2px] text-text-secondary uppercase">
-                  {APP_INFO.name}
-                </Text>
-              </View>
-
-              <SectionTitle
-                title="Esqueci a senha"
-                subtitle="Redefinição local no próprio aparelho."
-              />
-            </View>
-
-            {/* Local-only Notice (Simple Card) */}
-            <Card elevated>
-              <View className="flex-row items-start gap-3">
-                <ShieldAlert size={20} color={COLORS.amber} />
-                <View className="flex-1 gap-1">
-                  <Text className="font-display-semi text-[13px] tracking-[1px] text-text uppercase">
-                    SEM ENVIO DE E-MAIL
-                  </Text>
-                  <Text className="font-sans text-[13px] leading-[19px] text-text-secondary">
-                    Este app funciona 100% local neste aparelho, sem servidor. Você pode
-                    criar uma nova senha agora após confirmar abaixo. Nenhum treino ou dado
-                    salvo será apagado.
+                  <Text className="font-display text-[18px] tracking-[2px] text-amber uppercase">
+                    {APP_INFO.name}
                   </Text>
                 </View>
-              </View>
-            </Card>
 
-            {/* New Password Form (Single FramedCard) */}
-            <FramedCard title="NOVA SENHA" accent>
+                <SectionTitle
+                  overline="RECUPERAÇÃO LOCAL"
+                  title="Esqueci a senha"
+                  subtitle="Defina uma nova senha direto neste aparelho."
+                />
+              </View>
+            </FadeSlideIn>
+
+            {/* Local-only Notice (Solid Bone Block) */}
+            <FadeSlideIn delay={50}>
+              <FramedCard
+                variant="bone"
+                title="SEM ENVIO DE E-MAIL"
+                rightLabel="100% LOCAL"
+                showChevrons
+              >
+                <View className="flex-row items-start gap-3">
+                  <ShieldAlert size={20} color={COLORS.textOnBone} />
+                  <Text className="font-sans text-[13px] leading-[19px] text-text-on-bone flex-1">
+                    Este app funciona sem servidor. Você pode criar uma nova senha agora após
+                    confirmar abaixo. Nenhum treino ou dado salvo será apagado.
+                  </Text>
+                </View>
+              </FramedCard>
+            </FadeSlideIn>
+
+            {/* New Password Form */}
+            <FadeSlideIn delay={100}>
+              <FramedCard title="NOVA SENHA" rightLabel="ACESSO" accent>
               <View className="gap-4">
                 <TextField
                   label="Nova senha"
@@ -229,6 +234,7 @@ export default function ForgotPasswordScreen() {
                 />
               </View>
             </FramedCard>
+            </FadeSlideIn>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

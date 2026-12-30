@@ -1,8 +1,32 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Dumbbell, Home, TrendingUp, User } from 'lucide-react-native';
 import { COLORS, FONTS } from '@/theme/tokens';
+
+function TabIcon({
+  focused,
+  children,
+}: {
+  focused: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <View
+      style={{
+        width: 38,
+        height: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? COLORS.amber : 'transparent',
+        borderWidth: focused ? 1 : 0,
+        borderColor: focused ? COLORS.amberLight : 'transparent',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   return (
@@ -16,7 +40,7 @@ export default function TabsLayout() {
           backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 86 : 68,
+          height: Platform.OS === 'ios' ? 88 : 70,
           paddingTop: 6,
           paddingBottom: Platform.OS === 'ios' ? 24 : 8,
         },
@@ -26,13 +50,13 @@ export default function TabsLayout() {
           justifyContent: 'center',
         },
         tabBarIconStyle: {
-          marginBottom: 2,
+          marginBottom: 3,
         },
         tabBarLabelStyle: {
-          fontFamily: FONTS.displaySemi,
+          fontFamily: FONTS.display,
           fontSize: 10,
           lineHeight: 13,
-          letterSpacing: 0.8,
+          letterSpacing: 0.9,
           textTransform: 'uppercase',
         },
       }}
@@ -41,28 +65,60 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Início',
-          tabBarIcon: ({ color }) => <Home size={19} color={color} strokeWidth={2} />,
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon focused={focused}>
+              <Home
+                size={18}
+                color={focused ? COLORS.textOnAmber : color}
+                strokeWidth={focused ? 2.4 : 2}
+              />
+            </TabIcon>
+          ),
         }}
       />
       <Tabs.Screen
         name="workouts"
         options={{
           title: 'Treinos',
-          tabBarIcon: ({ color }) => <Dumbbell size={19} color={color} strokeWidth={2} />,
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon focused={focused}>
+              <Dumbbell
+                size={18}
+                color={focused ? COLORS.textOnAmber : color}
+                strokeWidth={focused ? 2.4 : 2}
+              />
+            </TabIcon>
+          ),
         }}
       />
       <Tabs.Screen
         name="progress"
         options={{
           title: 'Evolução',
-          tabBarIcon: ({ color }) => <TrendingUp size={19} color={color} strokeWidth={2} />,
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon focused={focused}>
+              <TrendingUp
+                size={18}
+                color={focused ? COLORS.textOnAmber : color}
+                strokeWidth={focused ? 2.4 : 2}
+              />
+            </TabIcon>
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Perfil',
-          tabBarIcon: ({ color }) => <User size={19} color={color} strokeWidth={2} />,
+          tabBarIcon: ({ focused, color }) => (
+            <TabIcon focused={focused}>
+              <User
+                size={18}
+                color={focused ? COLORS.textOnAmber : color}
+                strokeWidth={focused ? 2.4 : 2}
+              />
+            </TabIcon>
+          ),
         }}
       />
     </Tabs>

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
-import { Button, FramedCard, Screen, SectionTitle, TextField } from '@/components/ui';
+import { Button, FadeSlideIn, FramedCard, Screen, TextField } from '@/components/ui';
 import { APP_INFO } from '@/config/app';
 import { useSession } from '@/context/SessionContext';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '@/features/auth/validation';
@@ -101,34 +101,46 @@ export default function RegisterScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="flex-1 justify-between px-5 py-4 max-w-[520px] w-full self-center gap-6">
-            {/* Top Bar + Header */}
-            <View className="gap-4">
-              <View className="flex-row items-center justify-between pb-2 border-b border-border">
-                <Pressable
-                  onPress={handleBack}
-                  accessibilityRole="button"
-                  className="min-h-[48px] flex-row items-center gap-2 pr-4 active:opacity-70"
-                >
-                  <ArrowLeft size={18} color={COLORS.text} />
-                  <Text className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase">
-                    VOLTAR
+          <View className="flex-1 justify-between px-4 py-4 max-w-[520px] w-full self-center gap-5">
+            {/* Top Bar + Solid Header Block */}
+            <FadeSlideIn delay={0}>
+              <View className="gap-4">
+                <View className="flex-row items-center justify-between pb-2 border-b border-border">
+                  <Pressable
+                    onPress={handleBack}
+                    accessibilityRole="button"
+                    className="min-h-[48px] flex-row items-center gap-2 pr-4 active:opacity-70"
+                  >
+                    <ArrowLeft size={18} color={COLORS.text} />
+                    <Text className="font-display-semi text-[12px] tracking-[1.4px] text-text uppercase">
+                      VOLTAR
+                    </Text>
+                  </Pressable>
+
+                  <Text className="font-display text-[18px] tracking-[2px] text-amber uppercase">
+                    {APP_INFO.name}
                   </Text>
-                </Pressable>
+                </View>
 
-                <Text className="font-display text-[14px] tracking-[2px] text-text-secondary uppercase">
-                  {APP_INFO.name}
-                </Text>
+                <FramedCard
+                  variant="bone"
+                  title="CONTA LOCAL"
+                  showChevrons
+                  bodyClassName="py-4"
+                >
+                  <Text className="font-display text-[28px] leading-[32px] text-text-on-bone">
+                    Criar cadastro
+                  </Text>
+                  <Text className="font-sans text-[13px] leading-[18px] text-text-on-bone/80 mt-1">
+                    Seus dados e treinos ficam salvos localmente neste aparelho.
+                  </Text>
+                </FramedCard>
               </View>
-
-              <SectionTitle
-                title="Criar cadastro"
-                subtitle="Sua conta fica salva localmente neste aparelho."
-              />
-            </View>
+            </FadeSlideIn>
 
             {/* Registration Form */}
-            <FramedCard title="DADOS DA CONTA" accent>
+            <FadeSlideIn delay={60}>
+              <FramedCard title="DADOS DA CONTA" rightLabel="CONTA ÚNICA" accent>
               <View className="gap-4">
                 <TextField
                   label="Nome"
@@ -212,6 +224,7 @@ export default function RegisterScreen() {
                 />
               </View>
             </FramedCard>
+            </FadeSlideIn>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
