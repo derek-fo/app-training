@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Platform, ScrollView, Text, View } from 'react-native';
+import {
+  AppState,
+  Platform,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowRight, Check } from 'lucide-react-native';
 import {
@@ -91,7 +98,12 @@ interface HomeStats {
 
 export default function HomeScreen() {
   const { user } = useSession();
+  const { fontScale } = useWindowDimensions();
   const { runNavigation } = useNavigationLock();
+  const nativeKpiMinWidth =
+    Platform.OS !== 'web' && fontScale > 1.25
+      ? Math.round(130 * fontScale)
+      : undefined;
   const [todayKey, setTodayKey] = useState(() => toLocalDateKey(new Date()));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [stats, setStats] = useState<HomeStats>({
@@ -235,46 +247,62 @@ export default function HomeScreen() {
             <>
               {/* Two Solid KPI Blocks Side by Side: Bone + Amber */}
           <FadeSlideIn delay={50}>
-            <View className="flex-row gap-3">
-              <FramedCard
-                variant="bone"
-                title="SEMANA"
-                className="flex-1"
-                bodyClassName="py-3.5 px-3.5"
+            <View className="flex-row flex-wrap gap-3">
+              <View
+                style={
+                  nativeKpiMinWidth !== undefined
+                    ? { minWidth: nativeKpiMinWidth }
+                    : undefined
+                }
+                className="flex-1 min-w-[8.25rem]"
               >
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  className="font-display text-[38px] leading-[42px] text-text-on-bone"
+                <FramedCard
+                  variant="bone"
+                  title="SEMANA"
+                  bodyClassName="py-3.5 px-3.5"
                 >
-                  {weekDisplay}
-                </Text>
-                <Text className="font-sans-medium text-[12px] leading-[16px] text-text-on-bone/80 mt-1">
-                  {stats.weeklyGoal !== null
-                    ? 'meta semanal'
-                    : stats.weekWorkouts === 1
-                      ? 'treino na semana'
-                      : 'treinos na semana'}
-                </Text>
-              </FramedCard>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    className="font-display text-[38px] leading-[42px] text-text-on-bone"
+                  >
+                    {weekDisplay}
+                  </Text>
+                  <Text className="font-sans-medium text-[12px] leading-[16px] text-text-on-bone/80 mt-1">
+                    {stats.weeklyGoal !== null
+                      ? 'meta semanal'
+                      : stats.weekWorkouts === 1
+                        ? 'treino na semana'
+                        : 'treinos na semana'}
+                  </Text>
+                </FramedCard>
+              </View>
 
-              <FramedCard
-                variant="amber"
-                title="TOTAL"
-                className="flex-1"
-                bodyClassName="py-3.5 px-3.5"
+              <View
+                style={
+                  nativeKpiMinWidth !== undefined
+                    ? { minWidth: nativeKpiMinWidth }
+                    : undefined
+                }
+                className="flex-1 min-w-[8.25rem]"
               >
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  className="font-display text-[38px] leading-[42px] text-text-on-amber"
+                <FramedCard
+                  variant="amber"
+                  title="TOTAL"
+                  bodyClassName="py-3.5 px-3.5"
                 >
-                  {stats.totalWorkouts}
-                </Text>
-                <Text className="font-sans-medium text-[12px] leading-[16px] text-text-on-amber/80 mt-1">
-                  {stats.totalWorkouts === 1 ? 'treino concluído' : 'treinos concluídos'}
-                </Text>
-              </FramedCard>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    className="font-display text-[38px] leading-[42px] text-text-on-amber"
+                  >
+                    {stats.totalWorkouts}
+                  </Text>
+                  <Text className="font-sans-medium text-[12px] leading-[16px] text-text-on-amber/80 mt-1">
+                    {stats.totalWorkouts === 1 ? 'treino concluído' : 'treinos concluídos'}
+                  </Text>
+                </FramedCard>
+              </View>
             </View>
           </FadeSlideIn>
 
@@ -285,7 +313,11 @@ export default function HomeScreen() {
               rightLabel={monthLabel}
               bodyClassName="p-3"
             >
-              <View className="flex-row gap-1.5">
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ flexGrow: 1, gap: 6 }}
+              >
                 {weekDays.map((day) => {
                   const done = completedSet.has(day.key);
                   const isToday = day.isToday;
@@ -304,10 +336,9 @@ export default function HomeScreen() {
                   return (
                     <View
                       key={day.key}
-                      className={`flex-1 items-center py-2 px-0.5 border ${containerClass}`}
+                      className={`flex-1 min-w-[30px] items-center py-2 px-1 border ${containerClass}`}
                     >
                       <Text
-                        numberOfLines={1}
                         className={`font-display-semi text-[9px] tracking-[0.5px] uppercase ${labelClass}`}
                       >
                         {day.label}
@@ -333,7 +364,7 @@ export default function HomeScreen() {
                     </View>
                   );
                 })}
-              </View>
+              </ScrollView>
             </FramedCard>
           </FadeSlideIn>
 

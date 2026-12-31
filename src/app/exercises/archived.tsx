@@ -129,7 +129,7 @@ export default function ArchivedExercisesScreen() {
                         muscleGroup={item.muscleGroup}
                         size={52}
                       />
-                      <View className="flex-1 gap-1">
+                      <View className="flex-1 min-w-0 gap-1">
                         <Text className="font-sans-semi text-[15px] text-text">
                           {item.name}
                         </Text>

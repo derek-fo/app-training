@@ -237,11 +237,11 @@ export function ExerciseList({
       }}
       ListHeaderComponent={listHeader}
       renderSectionHeader={({ section }) => (
-        <View className="flex-row items-center justify-between pt-3 pb-2 border-b border-border mb-2.5">
-          <Text className="font-display text-[14px] tracking-[1.4px] text-amber uppercase">
+        <View className="flex-row flex-wrap items-center justify-between gap-2 pt-3 pb-2 border-b border-border mb-2.5">
+          <Text className="font-display text-[14px] tracking-[1.4px] text-amber uppercase flex-1 min-w-0">
             {section.title}
           </Text>
-          <View className="px-2 py-0.5 bg-surface-elevated border border-border">
+          <View className="px-2 py-0.5 bg-surface-elevated border border-border shrink-0">
             <Text className="font-mono-bold text-[11px] text-text">
               {String(section.data.length).padStart(2, '0')}
             </Text>
@@ -270,11 +270,8 @@ export function ExerciseList({
                   size={68}
                 />
 
-                <View className="flex-1 gap-1.5">
-                  <Text
-                    numberOfLines={2}
-                    className="font-sans-semi text-[15px] leading-[20px] text-text"
-                  >
+                <View className="flex-1 min-w-0 gap-1.5">
+                  <Text className="font-sans-semi text-[15px] leading-[20px] text-text">
                     {item.name}
                   </Text>
 
@@ -284,10 +281,7 @@ export function ExerciseList({
                   </View>
 
                   {item.equipment ? (
-                    <Text
-                      numberOfLines={1}
-                      className="font-mono text-[11px] text-text-secondary"
-                    >
+                    <Text className="font-mono text-[11px] text-text-secondary">
                       {item.equipment}
                     </Text>
                   ) : null}

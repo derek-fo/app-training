@@ -150,10 +150,7 @@ export default function ArchivedWorkoutsScreen() {
                     className="flex-row items-center justify-between gap-2 active:opacity-80"
                   >
                     <View className="flex-1 min-w-0 gap-1">
-                      <Text
-                        numberOfLines={2}
-                        className="font-display text-[17px] leading-[22px] text-text"
-                      >
+                      <Text className="font-display text-[17px] leading-[22px] text-text">
                         {item.routine.name}
                       </Text>
 

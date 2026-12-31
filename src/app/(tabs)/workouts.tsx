@@ -138,10 +138,12 @@ export default function WorkoutsScreen() {
                     runNavigation(() => router.push('/workouts/archived'))
                   }
                   accessibilityRole="button"
-                  className="min-h-[44px] px-3 bg-surface-elevated border border-border flex-row items-center gap-1.5 active:opacity-75"
+                  className="min-h-[44px] px-3 py-1.5 max-w-full bg-surface-elevated border border-border flex-row items-center gap-1.5 active:opacity-75"
                 >
-                  <Archive size={15} color={COLORS.textSecondary} />
-                  <Text className="font-display-semi text-[11px] tracking-[0.9px] text-text-secondary uppercase">
+                  <View className="shrink-0">
+                    <Archive size={15} color={COLORS.textSecondary} />
+                  </View>
+                  <Text className="font-display-semi text-[11px] tracking-[0.9px] text-text-secondary uppercase shrink min-w-0">
                     ARQUIVADOS
                     {archivedRoutinesCount > 0
                       ? ` (${archivedRoutinesCount})`
@@ -190,17 +192,15 @@ export default function WorkoutsScreen() {
                   />
                 ) : (
                   <View className="gap-3">
-                    <View className="flex-row flex-wrap items-center justify-between gap-2">
-                      <View className="gap-0.5">
-                        <Text className="font-display text-[15px] tracking-[1.2px] text-amber uppercase">
-                          SEQUÊNCIA DE TREINOS ({routines.length})
+                    <View className="gap-0.5">
+                      <Text className="font-display text-[15px] tracking-[1.2px] text-amber uppercase">
+                        SEQUÊNCIA DE TREINOS ({routines.length})
+                      </Text>
+                      {routines.length > 1 && (
+                        <Text className="font-sans text-[12px] text-text-secondary">
+                          Arraste pela alça ou use as setas para reordenar.
                         </Text>
-                        {routines.length > 1 && (
-                          <Text className="font-sans text-[12px] text-text-secondary">
-                            Arraste pela alça ou use as setas para reordenar.
-                          </Text>
-                        )}
-                      </View>
+                      )}
                     </View>
 
                     <Button
@@ -266,10 +266,7 @@ export default function WorkoutsScreen() {
                                 </View>
 
                                 <View className="flex-1 min-w-0 gap-1.5">
-                                  <Text
-                                    numberOfLines={2}
-                                    className="font-display text-[18px] leading-[22px] text-text"
-                                  >
+                                  <Text className="font-display text-[18px] leading-[22px] text-text">
                                     {summary.routine.name}
                                   </Text>
 
@@ -302,7 +299,7 @@ export default function WorkoutsScreen() {
 
                               {/* Reorder controls (drag handle + non-gesture Up/Down) */}
                               {controls.total > 1 && (
-                                <View className="pt-2.5 border-t border-border flex-row items-center justify-between gap-2">
+                                <View className="pt-2.5 border-t border-border flex-row flex-wrap items-center justify-between gap-2">
                                   <View
                                     {...controls.dragHandleProps.panHandlers}
                                     {...webHandleProps}
@@ -401,7 +398,7 @@ export default function WorkoutsScreen() {
                       </View>
 
                       <View className="pt-2.5 border-t border-text-on-amber/20 flex-row items-center justify-between">
-                        <Text className="font-display-semi text-[11px] tracking-[1.1px] text-text-on-amber uppercase">
+                        <Text className="font-display-semi text-[11px] tracking-[1.1px] text-text-on-amber uppercase flex-1 min-w-0">
                           VER CATÁLOGO, FILTROS E EXERCÍCIOS PRÓPRIOS
                         </Text>
                       </View>

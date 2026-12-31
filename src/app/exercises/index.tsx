@@ -52,7 +52,7 @@ export default function ExercisesScreen() {
     <Screen edges={['top', 'bottom']}>
       <View className="flex-1 max-w-[560px] w-full self-center">
         {/* Top Bar */}
-        <View className="px-5 pt-2 pb-2 flex-row items-center justify-between border-b border-border">
+        <View className="px-5 pt-2 pb-2 flex-row flex-wrap items-center justify-between gap-x-2 border-b border-border">
           <Pressable
             onPress={handleBack}
             accessibilityRole="button"

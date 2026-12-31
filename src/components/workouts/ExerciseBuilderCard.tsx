@@ -1,5 +1,12 @@
 import React from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {
   AlertTriangle,
   ChevronDown,
@@ -76,6 +83,16 @@ function ExerciseBuilderCardComponent({
   onRepeatExercise,
   onRemoveAppearance,
 }: ExerciseBuilderCardProps) {
+  const { fontScale } = useWindowDimensions();
+  const nativeFieldColMinWidth =
+    Platform.OS !== 'web' && fontScale > 1.25
+      ? Math.round(108 * fontScale)
+      : undefined;
+  const nativeFooterBtnMinWidth =
+    Platform.OS !== 'web' && fontScale > 1.25
+      ? Math.round(130 * fontScale)
+      : undefined;
+
   const exerciseType = exercise?.exerciseType ?? item.exerciseTypeSnapshot;
   const exerciseName = exercise?.name ?? item.exerciseNameSnapshot;
   const isArchived = Boolean(exercise?.archived);
@@ -148,7 +165,7 @@ function ExerciseBuilderCardComponent({
 
         {/* Order & Remove toolbar (fits cleanly at 320px and large fonts) */}
         <View className="flex-row flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row flex-wrap items-center gap-1.5">
             {dragControls.total > 1 && (
               <View
                 {...dragControls.dragHandleProps.panHandlers}
@@ -227,15 +244,17 @@ function ExerciseBuilderCardComponent({
 
         {/* Rest timer control (RN-28 / E4-07 / B-20) */}
         <View className="gap-1.5 bg-bg/60 border border-border p-2.5">
-          <View className="flex-row flex-wrap items-center justify-between gap-1">
-            <View className="flex-row items-center gap-1.5">
-              <Timer size={14} color={COLORS.amber} />
-              <Text className="font-display-semi text-[11px] tracking-[1px] text-text-secondary uppercase">
+          <View className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <View className="flex-row items-center gap-1.5 shrink min-w-0">
+              <View className="shrink-0">
+                <Timer size={14} color={COLORS.amber} />
+              </View>
+              <Text className="font-display-semi text-[11px] tracking-[1px] text-text-secondary uppercase shrink min-w-0">
                 DESCANSO (SEGUNDOS)
               </Text>
             </View>
             {restDisplay ? (
-              <Text className="font-mono-bold text-[11px] text-amber-light">
+              <Text className="font-mono-bold text-[11px] text-amber-light shrink-0">
                 {restDisplay}
               </Text>
             ) : null}
@@ -315,7 +334,7 @@ function ExerciseBuilderCardComponent({
                   className="bg-surface-elevated border border-border p-2.5 gap-2"
                 >
                   {/* Row header: Set type toggle + remove set */}
-                  <View className="flex-row items-center justify-between gap-2">
+                  <View className="flex-row flex-wrap items-center justify-between gap-2">
                     <Pressable
                       onPress={() =>
                         onToggleSetKind(
@@ -328,17 +347,19 @@ function ExerciseBuilderCardComponent({
                       accessibilityLabel={`Série ${setIdx + 1}: ${
                         isWarmup ? 'Aquecimento' : 'Válida'
                       }. Toque para alternar`}
-                      className={`shrink min-h-[40px] px-2.5 flex-row items-center gap-1.5 border active:opacity-80 ${
+                      className={`shrink min-w-0 max-w-full min-h-[40px] px-2.5 py-1 flex-row items-center gap-1.5 border active:opacity-80 ${
                         isWarmup
                           ? 'bg-graphite border-border'
                           : 'bg-amber border-amber-light'
                       }`}
                     >
                       {isWarmup ? (
-                        <Flame size={13} color={COLORS.amberLight} />
+                        <View className="shrink-0">
+                          <Flame size={13} color={COLORS.amberLight} />
+                        </View>
                       ) : null}
                       <Text
-                        className={`font-mono-bold text-[11px] uppercase ${
+                        className={`font-mono-bold text-[11px] uppercase shrink min-w-0 ${
                           isWarmup ? 'text-text' : 'text-text-on-amber'
                         }`}
                       >
@@ -386,8 +407,15 @@ function ExerciseBuilderCardComponent({
                       </View>
                     </View>
                   ) : exerciseType === 'peso_corporal' ? (
-                    <View className="flex-row gap-2 min-w-0">
-                      <View className="flex-1 min-w-0 gap-1">
+                    <View className="flex-row flex-wrap gap-2 min-w-0">
+                      <View
+                        style={
+                          nativeFieldColMinWidth !== undefined
+                            ? { minWidth: nativeFieldColMinWidth }
+                            : undefined
+                        }
+                        className="flex-1 min-w-[6.75rem] gap-1"
+                      >
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                           REPS
                         </Text>
@@ -412,7 +440,14 @@ function ExerciseBuilderCardComponent({
                         </View>
                       </View>
 
-                      <View className="flex-1 min-w-0 gap-1">
+                      <View
+                        style={
+                          nativeFieldColMinWidth !== undefined
+                            ? { minWidth: nativeFieldColMinWidth }
+                            : undefined
+                        }
+                        className="flex-1 min-w-[6.75rem] gap-1"
+                      >
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                           CARGA EXTRA
                         </Text>
@@ -441,8 +476,15 @@ function ExerciseBuilderCardComponent({
                       </View>
                     </View>
                   ) : (
-                    <View className="flex-row gap-2 min-w-0">
-                      <View className="flex-1 min-w-0 gap-1">
+                    <View className="flex-row flex-wrap gap-2 min-w-0">
+                      <View
+                        style={
+                          nativeFieldColMinWidth !== undefined
+                            ? { minWidth: nativeFieldColMinWidth }
+                            : undefined
+                        }
+                        className="flex-1 min-w-[6.75rem] gap-1"
+                      >
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                           {weightPerDumbbell ? 'KG (CADA)' : 'KG'}
                         </Text>
@@ -470,7 +512,14 @@ function ExerciseBuilderCardComponent({
                         </View>
                       </View>
 
-                      <View className="flex-1 min-w-0 gap-1">
+                      <View
+                        style={
+                          nativeFieldColMinWidth !== undefined
+                            ? { minWidth: nativeFieldColMinWidth }
+                            : undefined
+                        }
+                        className="flex-1 min-w-[6.75rem] gap-1"
+                      >
                         <Text className="font-mono text-[10px] tracking-[0.8px] text-text-secondary uppercase">
                           REPS
                         </Text>
@@ -507,10 +556,17 @@ function ExerciseBuilderCardComponent({
           <Pressable
             onPress={() => onAddSet(item.clientId)}
             accessibilityRole="button"
-            className="flex-1 min-w-[130px] min-h-[44px] px-3 bg-graphite border border-border flex-row items-center justify-center gap-1.5 active:opacity-80"
+            style={
+              nativeFooterBtnMinWidth !== undefined
+                ? { minWidth: nativeFooterBtnMinWidth }
+                : undefined
+            }
+            className="flex-1 min-w-[8.25rem] min-h-[44px] px-3 py-2 bg-graphite border border-border flex-row items-center justify-center gap-1.5 active:opacity-80"
           >
-            <Plus size={15} color={COLORS.amber} />
-            <Text className="font-display-semi text-[11px] tracking-[1px] text-text uppercase">
+            <View className="shrink-0">
+              <Plus size={15} color={COLORS.amber} />
+            </View>
+            <Text className="font-display-semi text-[11px] tracking-[1px] text-text uppercase shrink min-w-0 text-center">
               ADICIONAR SÉRIE
             </Text>
           </Pressable>
@@ -519,10 +575,17 @@ function ExerciseBuilderCardComponent({
             <Pressable
               onPress={() => onRepeatExercise(item.exerciseId)}
               accessibilityRole="button"
-              className="flex-1 min-w-[130px] min-h-[44px] px-3 bg-surface-elevated border border-amber/60 flex-row items-center justify-center gap-1.5 active:opacity-80"
+              style={
+                nativeFooterBtnMinWidth !== undefined
+                  ? { minWidth: nativeFooterBtnMinWidth }
+                  : undefined
+              }
+              className="flex-1 min-w-[8.25rem] min-h-[44px] px-3 py-2 bg-surface-elevated border border-amber/60 flex-row items-center justify-center gap-1.5 active:opacity-80"
             >
-              <CopyPlus size={15} color={COLORS.amber} />
-              <Text className="font-display-semi text-[11px] tracking-[1px] text-amber-light uppercase">
+              <View className="shrink-0">
+                <CopyPlus size={15} color={COLORS.amber} />
+              </View>
+              <Text className="font-display-semi text-[11px] tracking-[1px] text-amber-light uppercase shrink min-w-0 text-center">
                 REPETIR EXERCÍCIO
               </Text>
             </Pressable>

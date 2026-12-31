@@ -234,7 +234,7 @@ export default function ExerciseDetailScreen() {
       >
         <View className="px-4 pt-2 gap-4 max-w-[560px] w-full self-center">
           {/* Top Bar */}
-          <View className="flex-row items-center justify-between pb-2 border-b border-border">
+          <View className="flex-row flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
             <Pressable
               onPress={handleBack}
               accessibilityRole="button"
@@ -288,19 +288,19 @@ export default function ExerciseDetailScreen() {
                   height={220}
                 />
 
-                <View className="flex-row gap-2">
+                <View className="flex-row flex-wrap gap-2">
                   <Pressable
                     onPress={() => setPhotoStage('start')}
                     accessibilityRole="button"
                     accessibilityState={{ selected: photoStage === 'start' }}
-                    className={`flex-1 min-h-[48px] items-center justify-center border active:opacity-80 ${
+                    className={`flex-1 min-w-[120px] min-h-[48px] px-2 py-1.5 items-center justify-center border active:opacity-80 ${
                       photoStage === 'start'
                         ? 'bg-amber border-amber-light'
                         : 'bg-surface-elevated border-border'
                     }`}
                   >
                     <Text
-                      className={`font-display text-[12px] tracking-[1.2px] uppercase ${
+                      className={`font-display text-[12px] tracking-[1.2px] uppercase text-center ${
                         photoStage === 'start' ? 'text-text-on-amber' : 'text-text'
                       }`}
                     >
@@ -312,14 +312,14 @@ export default function ExerciseDetailScreen() {
                     onPress={() => setPhotoStage('end')}
                     accessibilityRole="button"
                     accessibilityState={{ selected: photoStage === 'end' }}
-                    className={`flex-1 min-h-[48px] items-center justify-center border active:opacity-80 ${
+                    className={`flex-1 min-w-[120px] min-h-[48px] px-2 py-1.5 items-center justify-center border active:opacity-80 ${
                       photoStage === 'end'
                         ? 'bg-amber border-amber-light'
                         : 'bg-surface-elevated border-border'
                     }`}
                   >
                     <Text
-                      className={`font-display text-[12px] tracking-[1.2px] uppercase ${
+                      className={`font-display text-[12px] tracking-[1.2px] uppercase text-center ${
                         photoStage === 'end' ? 'text-text-on-amber' : 'text-text'
                       }`}
                     >

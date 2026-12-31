@@ -47,7 +47,7 @@ export function Badge({ label, variant = 'neutral' }: BadgeProps) {
   const current = styles[variant];
 
   return (
-    <View className="self-start">
+    <View className="self-start max-w-full">
       <ChamferBox
         chamfer={5}
         fill={current.fill}

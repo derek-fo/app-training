@@ -81,40 +81,42 @@ export function FramedCard({
       {hasHeader && (
         <View
           style={{ borderBottomWidth: 1, borderBottomColor: headerDivider }}
-          className="flex-row items-center justify-between gap-2 px-3.5 py-2.5"
+          className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3.5 py-2.5"
         >
-          <View className="flex-row items-center gap-2 flex-1 overflow-hidden">
-            <DiagonalStripes
-              color={stripeColor}
-              width={44}
-              height={9}
-              count={7}
-            />
+          <View className="flex-row items-center gap-2 flex-1 min-w-[120px]">
+            <View className="shrink-0">
+              <DiagonalStripes
+                color={stripeColor}
+                width={44}
+                height={9}
+                count={7}
+              />
+            </View>
             {title && (
               <Text
-                numberOfLines={1}
-                className={`font-display-semi text-[11px] tracking-[1.2px] uppercase flex-1 ${headerTextClass}`}
+                className={`font-display-semi text-[11px] tracking-[1.2px] uppercase flex-1 min-w-0 ${headerTextClass}`}
               >
                 {title}
               </Text>
             )}
           </View>
 
-          <View className="flex-row items-center gap-2 shrink-0">
+          <View className="flex-row items-center gap-2 shrink min-w-0">
             {rightLabel && (
               <Text
-                numberOfLines={1}
-                className={`font-mono-bold text-[10px] tracking-[1.1px] uppercase ${rightLabelClass}`}
+                className={`font-mono-bold text-[10px] tracking-[1.1px] uppercase shrink min-w-0 ${rightLabelClass}`}
               >
                 {rightLabel}
               </Text>
             )}
             {showChevrons && (
-              <Chevrons
-                color={isSolid ? COLORS.textOnAmber : COLORS.amber}
-                size={9}
-                count={3}
-              />
+              <View className="shrink-0">
+                <Chevrons
+                  color={isSolid ? COLORS.textOnAmber : COLORS.amber}
+                  size={9}
+                  count={3}
+                />
+              </View>
             )}
             {rightSlot}
           </View>

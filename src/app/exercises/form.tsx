@@ -350,7 +350,7 @@ export default function ExerciseFormScreen() {
                     <Text className="font-display-semi text-[11px] tracking-[1.2px] text-text-secondary uppercase">
                       Subgrupo (obrigatório em Braço)
                     </Text>
-                    <View className="flex-row gap-2.5">
+                    <View className="flex-row flex-wrap gap-2.5">
                       {(['biceps', 'triceps'] as ArmSubgroup[]).map((sub) => {
                         const active = muscleSubgroup === sub;
                         return (
@@ -362,7 +362,7 @@ export default function ExerciseFormScreen() {
                             }}
                             accessibilityRole="button"
                             accessibilityState={{ selected: active }}
-                            className={`flex-1 min-h-[48px] items-center justify-center border active:opacity-80 ${
+                            className={`flex-1 min-w-[120px] min-h-[48px] px-2 py-1.5 items-center justify-center border active:opacity-80 ${
                               active
                                 ? 'bg-amber border-amber-light'
                                 : errors.subgroup
@@ -371,7 +371,7 @@ export default function ExerciseFormScreen() {
                             }`}
                           >
                             <Text
-                              className={`font-display-semi text-[12px] tracking-[1px] uppercase ${
+                              className={`font-display-semi text-[12px] tracking-[1px] uppercase text-center ${
                                 active ? 'text-text-on-amber' : 'text-text'
                               }`}
                             >
@@ -404,21 +404,23 @@ export default function ExerciseFormScreen() {
                           onPress={() => handleSelectType(opt.id)}
                           accessibilityRole="button"
                           accessibilityState={{ selected: active, disabled: alreadyUsed }}
-                          className={`min-h-[48px] px-3.5 flex-row items-center justify-between border ${
+                          className={`min-h-[48px] px-3.5 py-2 flex-row items-center justify-between gap-2 border ${
                             active
                               ? 'bg-amber border-amber-light'
                               : 'bg-surface-elevated border-border'
                           } ${alreadyUsed ? 'opacity-50' : 'active:opacity-80'}`}
                         >
                           <Text
-                            className={`font-display-semi text-[12px] tracking-[1px] uppercase ${
+                            className={`font-display-semi text-[12px] tracking-[1px] uppercase flex-1 min-w-0 ${
                               active ? 'text-text-on-amber' : 'text-text'
                             }`}
                           >
                             {opt.label}
                           </Text>
                           {active && (
-                            <Check size={16} color={COLORS.textOnAmber} strokeWidth={2.6} />
+                            <View className="shrink-0">
+                              <Check size={16} color={COLORS.textOnAmber} strokeWidth={2.6} />
+                            </View>
                           )}
                         </Pressable>
                       );

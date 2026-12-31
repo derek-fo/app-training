@@ -248,7 +248,7 @@ export default function WorkoutDetailScreen() {
       >
         <View className="px-4 pt-2 gap-4 max-w-[560px] w-full self-center">
           {/* Top Bar */}
-          <View className="flex-row items-center justify-between pb-2 border-b border-border">
+          <View className="flex-row flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
             <Pressable
               onPress={handleBack}
               accessibilityRole="button"
@@ -347,9 +347,11 @@ export default function WorkoutDetailScreen() {
                           )}
                         </View>
 
-                        <View className="flex-row items-center gap-1.5 pt-0.5">
-                          <Timer size={13} color={COLORS.amber} />
-                          <Text className="font-mono text-[11px] text-text-secondary">
+                        <View className="flex-row items-start gap-1.5 pt-0.5">
+                          <View className="pt-0.5 shrink-0">
+                            <Timer size={13} color={COLORS.amber} />
+                          </View>
+                          <Text className="font-mono text-[11px] text-text-secondary flex-1 min-w-0">
                             Descanso: {formatRestSeconds(item.restSeconds)} (
                             {item.restSeconds}s)
                           </Text>
@@ -396,11 +398,11 @@ export default function WorkoutDetailScreen() {
                         return (
                           <View
                             key={s.id}
-                            className="flex-row items-center justify-between gap-2 py-1.5 px-2.5 bg-surface-elevated border border-border/70"
+                            className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1 py-1.5 px-2.5 bg-surface-elevated border border-border/70"
                           >
-                            <View className="flex-row items-center gap-2">
+                            <View className="flex-row items-center gap-2 shrink min-w-0">
                               <View
-                                className={`px-1.5 py-0.5 ${
+                                className={`px-1.5 py-0.5 shrink-0 ${
                                   isWarmup ? 'bg-graphite' : 'bg-amber'
                                 }`}
                               >
@@ -414,12 +416,12 @@ export default function WorkoutDetailScreen() {
                                   {label}
                                 </Text>
                               </View>
-                              <Text className="font-sans text-[12px] text-text-secondary">
+                              <Text className="font-sans text-[12px] text-text-secondary shrink min-w-0">
                                 {isWarmup ? 'Aquecimento' : 'Válida'}
                               </Text>
                             </View>
 
-                            <Text className="font-mono-bold text-[13px] text-text">
+                            <Text className="font-mono-bold text-[13px] text-text shrink min-w-0">
                               {valueSummary}
                             </Text>
                           </View>

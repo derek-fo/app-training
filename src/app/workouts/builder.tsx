@@ -891,7 +891,7 @@ export default function WorkoutBuilderScreen() {
       >
         <View className="flex-1 max-w-[560px] w-full self-center">
           {/* Top Bar */}
-          <View className="px-4 pt-2 pb-2 flex-row items-center justify-between gap-2 border-b border-border">
+          <View className="px-4 pt-2 pb-2 flex-row flex-wrap items-center justify-between gap-2 border-b border-border">
             <Pressable
               onPress={handleRequestExit}
               accessibilityRole="button"
@@ -960,9 +960,11 @@ export default function WorkoutBuilderScreen() {
           {/* Discreet draft auto-save warning */}
           {draftSaveError && (
             <View className="px-4 pt-2.5">
-              <View className="bg-surface-elevated border border-amber/70 px-3 py-2 flex-row items-center gap-2">
-                <AlertTriangle size={14} color={COLORS.amber} />
-                <Text className="font-sans text-[12px] leading-[16px] text-amber-light flex-1">
+              <View className="bg-surface-elevated border border-amber/70 px-3 py-2 flex-row flex-wrap items-center gap-2">
+                <View className="shrink-0">
+                  <AlertTriangle size={14} color={COLORS.amber} />
+                </View>
+                <Text className="font-sans text-[12px] leading-[16px] text-amber-light flex-1 min-w-[150px]">
                   {draftSaveError}
                 </Text>
                 <Pressable
@@ -1430,7 +1432,7 @@ export default function WorkoutBuilderScreen() {
             )}
 
             {step === 'exercises' && (
-              <View className="flex-row gap-2.5">
+              <View className="flex-row flex-wrap gap-2.5">
                 <Button
                   label="GRUPOS"
                   variant="secondary"
@@ -1440,7 +1442,7 @@ export default function WorkoutBuilderScreen() {
                 <Button
                   label={`SÉRIES (${items.length})`}
                   variant="primary"
-                  className="flex-1"
+                  className="flex-1 min-w-[160px]"
                   rightIcon={
                     <ArrowRight
                       size={17}
@@ -1454,7 +1456,7 @@ export default function WorkoutBuilderScreen() {
             )}
 
             {step === 'sets' && (
-              <View className="flex-row gap-2.5">
+              <View className="flex-row flex-wrap gap-2.5">
                 <Button
                   label="EXERCÍCIOS"
                   variant="secondary"
@@ -1464,7 +1466,7 @@ export default function WorkoutBuilderScreen() {
                 <Button
                   label="PRÓXIMO: NOME"
                   variant="primary"
-                  className="flex-1"
+                  className="flex-1 min-w-[160px]"
                   rightIcon={
                     <ArrowRight
                       size={17}
@@ -1478,7 +1480,7 @@ export default function WorkoutBuilderScreen() {
             )}
 
             {step === 'name' && (
-              <View className="flex-row gap-2.5">
+              <View className="flex-row flex-wrap gap-2.5">
                 <Button
                   label="SÉRIES"
                   variant="secondary"
@@ -1495,7 +1497,7 @@ export default function WorkoutBuilderScreen() {
                         : 'SALVAR TREINO'
                   }
                   variant="primary"
-                  className="flex-1"
+                  className="flex-1 min-w-[160px]"
                   disabled={submitting}
                   icon={
                     <Save

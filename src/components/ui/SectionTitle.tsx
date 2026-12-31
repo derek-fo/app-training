@@ -32,8 +32,8 @@ export function SectionTitle({
         </View>
       )}
 
-      <View className="flex-row items-end justify-between gap-3">
-        <View className="flex-1">
+      <View className="flex-row flex-wrap items-end justify-between gap-3">
+        <View className="flex-1 min-w-[140px]">
           <Text
             className={`font-display text-text ${
               size === 'lg'

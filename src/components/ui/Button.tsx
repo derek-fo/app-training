@@ -102,11 +102,17 @@ export function Button({
               splitLayout ? 'justify-between' : 'justify-center'
             } gap-2.5`}
           >
-            <View className={`flex-row items-center gap-2.5 ${splitLayout ? 'flex-1' : ''}`}>
-              {icon && <View>{icon}</View>}
-              <View className={splitLayout ? 'flex-1' : ''}>
+            <View
+              className={`flex-row items-center gap-2.5 min-w-0 ${
+                splitLayout ? 'flex-1' : 'shrink'
+              }`}
+            >
+              {icon && <View className="shrink-0">{icon}</View>}
+              <View className={splitLayout ? 'flex-1 min-w-0' : 'shrink min-w-0'}>
                 <Text
-                  className={`font-display text-[13px] tracking-[1.4px] uppercase ${current.textClass}`}
+                  className={`font-display text-[13px] tracking-[1.4px] uppercase ${
+                    splitLayout ? '' : 'text-center'
+                  } ${current.textClass}`}
                 >
                   {label}
                 </Text>
@@ -117,7 +123,7 @@ export function Button({
                 )}
               </View>
             </View>
-            {rightIcon && <View>{rightIcon}</View>}
+            {rightIcon && <View className="shrink-0">{rightIcon}</View>}
           </View>
         </ChamferBox>
       </Pressable>

@@ -94,18 +94,14 @@ export default function ProfileScreen() {
               showChevrons
             >
               <View className="gap-2">
-                <Text
-                  numberOfLines={2}
-                  className="font-display text-[28px] leading-[32px] text-text-on-bone"
-                >
+                <Text className="font-display text-[28px] leading-[32px] text-text-on-bone">
                   {user?.name || 'Usuário'}
                 </Text>
                 <View className="flex-row items-center gap-2 pt-1.5 border-t border-text-on-bone/20">
-                  <Mail size={14} color={COLORS.textOnBone} />
-                  <Text
-                    numberOfLines={1}
-                    className="font-mono text-[12px] text-text-on-bone/85 flex-1"
-                  >
+                  <View className="shrink-0">
+                    <Mail size={14} color={COLORS.textOnBone} />
+                  </View>
+                  <Text className="font-mono text-[12px] text-text-on-bone/85 flex-1 min-w-0">
                     {user?.email || '—'}
                   </Text>
                 </View>
