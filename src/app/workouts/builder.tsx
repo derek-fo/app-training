@@ -964,7 +964,15 @@ export default function WorkoutBuilderScreen() {
                 <View className="shrink-0">
                   <AlertTriangle size={14} color={COLORS.amber} />
                 </View>
-                <Text className="font-sans text-[12px] leading-[16px] text-amber-light flex-1 min-w-[150px]">
+                <Text
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 'auto',
+                    maxWidth: '100%',
+                  }}
+                  className="font-sans text-[12px] leading-[16px] text-amber-light"
+                >
                   {draftSaveError}
                 </Text>
                 <Pressable
@@ -1436,13 +1444,18 @@ export default function WorkoutBuilderScreen() {
                 <Button
                   label="GRUPOS"
                   variant="secondary"
-                  className="shrink-0"
+                  style={{ flexShrink: 1, maxWidth: '100%' }}
                   onPress={() => handleStepChange('groups')}
                 />
                 <Button
                   label={`SÉRIES (${items.length})`}
                   variant="primary"
-                  className="flex-1 min-w-[160px]"
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 'auto',
+                    maxWidth: '100%',
+                  }}
                   rightIcon={
                     <ArrowRight
                       size={17}
@@ -1460,13 +1473,18 @@ export default function WorkoutBuilderScreen() {
                 <Button
                   label="EXERCÍCIOS"
                   variant="secondary"
-                  className="shrink-0"
+                  style={{ flexShrink: 1, maxWidth: '100%' }}
                   onPress={() => handleStepChange('exercises')}
                 />
                 <Button
                   label="PRÓXIMO: NOME"
                   variant="primary"
-                  className="flex-1 min-w-[160px]"
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 'auto',
+                    maxWidth: '100%',
+                  }}
                   rightIcon={
                     <ArrowRight
                       size={17}
@@ -1484,7 +1502,7 @@ export default function WorkoutBuilderScreen() {
                 <Button
                   label="SÉRIES"
                   variant="secondary"
-                  className="shrink-0"
+                  style={{ flexShrink: 1, maxWidth: '100%' }}
                   disabled={submitting}
                   onPress={() => handleStepChange('sets')}
                 />
@@ -1497,7 +1515,12 @@ export default function WorkoutBuilderScreen() {
                         : 'SALVAR TREINO'
                   }
                   variant="primary"
-                  className="flex-1 min-w-[160px]"
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 'auto',
+                    maxWidth: '100%',
+                  }}
                   disabled={submitting}
                   icon={
                     <Save

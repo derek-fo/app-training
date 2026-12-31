@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
   Platform,
@@ -114,6 +114,41 @@ export default function HomeScreen() {
     completedDayKeys: [],
   });
 
+  const weekScrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const weekViewportWidthRef = useRef(0);
+  const weekContentWidthRef = useRef(0);
+  const todayLayoutRef = useRef<{ x: number; width: number } | null>(null);
+  const lastWeekScrollSignatureRef = useRef('');
+
+  const scrollTodayIntoView = useCallback(() => {
+    const scrollView = weekScrollRef.current;
+    const todayLayout = todayLayoutRef.current;
+    const viewportWidth = weekViewportWidthRef.current;
+    const contentWidth = weekContentWidthRef.current;
+
+    if (
+      !scrollView ||
+      !todayLayout ||
+      viewportWidth <= 0 ||
+      contentWidth <= viewportWidth + 1
+    ) {
+      return;
+    }
+
+    const signature = `${todayKey}:${Math.round(viewportWidth)}:${Math.round(contentWidth)}:${Math.round(todayLayout.x)}`;
+    if (lastWeekScrollSignatureRef.current === signature) {
+      return;
+    }
+    lastWeekScrollSignatureRef.current = signature;
+
+    const maxScrollX = Math.max(0, contentWidth - viewportWidth);
+    const targetX = Math.min(
+      maxScrollX,
+      Math.max(0, todayLayout.x - (viewportWidth - todayLayout.width) / 2),
+    );
+    scrollView.scrollTo({ x: targetX, animated: false });
+  }, [todayKey]);
+
   const refreshTodayKey = useCallback(() => {
     const currentKey = toLocalDateKey(new Date());
     setTodayKey((prev) => (prev === currentKey ? prev : currentKey));
@@ -206,8 +241,10 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      lastWeekScrollSignatureRef.current = '';
       loadData();
-    }, [loadData]),
+      scrollTodayIntoView();
+    }, [loadData, scrollTodayIntoView]),
   );
 
   const completedSet = useMemo(
@@ -314,9 +351,18 @@ export default function HomeScreen() {
               bodyClassName="p-3"
             >
               <ScrollView
+                ref={weekScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ flexGrow: 1, gap: 6 }}
+                onLayout={(event) => {
+                  weekViewportWidthRef.current = event.nativeEvent.layout.width;
+                  scrollTodayIntoView();
+                }}
+                onContentSizeChange={(contentWidth) => {
+                  weekContentWidthRef.current = contentWidth;
+                  scrollTodayIntoView();
+                }}
               >
                 {weekDays.map((day) => {
                   const done = completedSet.has(day.key);
@@ -336,6 +382,17 @@ export default function HomeScreen() {
                   return (
                     <View
                       key={day.key}
+                      onLayout={
+                        isToday
+                          ? (event) => {
+                              todayLayoutRef.current = {
+                                x: event.nativeEvent.layout.x,
+                                width: event.nativeEvent.layout.width,
+                              };
+                              scrollTodayIntoView();
+                            }
+                          : undefined
+                      }
                       className={`flex-1 min-w-[30px] items-center py-2 px-1 border ${containerClass}`}
                     >
                       <Text

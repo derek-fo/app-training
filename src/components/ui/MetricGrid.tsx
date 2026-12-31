@@ -21,7 +21,7 @@ export function MetricGrid({ items, className = '' }: MetricGridProps) {
   const { fontScale } = useWindowDimensions();
   const nativeScaledMinWidth =
     Platform.OS !== 'web' && fontScale > 1.25
-      ? Math.round(88 * fontScale)
+      ? Math.round(76 * fontScale)
       : undefined;
 
   return (
@@ -38,7 +38,7 @@ export function MetricGrid({ items, className = '' }: MetricGridProps) {
               ? { minWidth: nativeScaledMinWidth }
               : {}),
           }}
-          className="flex-1 min-w-[5.5rem] max-w-full px-3 py-2.5 border-r border-b border-border"
+          className="flex-1 min-w-[4.75rem] max-w-full px-3 py-2.5 border-r border-b border-border"
         >
           <Text className="font-mono text-[9px] leading-[13px] tracking-[1px] text-text-secondary uppercase">
             {item.label}

@@ -32,7 +32,15 @@ export function NumberedRow({
         isLast ? '' : 'border-b border-border/70'
       }`}
     >
-      <View className="flex-row items-center gap-2.5 flex-1 min-w-[160px]">
+      <View
+        style={{
+          flexGrow: 1,
+          flexShrink: 1,
+          flexBasis: 'auto',
+          maxWidth: '100%',
+        }}
+        className="flex-row items-center gap-2.5"
+      >
         <View
           className={`px-1.5 py-0.5 shrink-0 ${
             completed ? 'bg-amber' : 'bg-bone'
@@ -42,7 +50,7 @@ export function NumberedRow({
             {code}
           </Text>
         </View>
-        <View className="flex-1 min-w-0">
+        <View style={{ flexShrink: 1, maxWidth: '100%' }}>
           <Text
             className={`font-sans-medium text-[14px] leading-[18px] ${
               completed ? 'text-text-secondary line-through' : 'text-text'
@@ -59,7 +67,10 @@ export function NumberedRow({
       </View>
 
       {trailing ? (
-        <Text className="font-mono-bold text-[12px] text-amber-light shrink min-w-0">
+        <Text
+          style={{ flexShrink: 1, maxWidth: '100%' }}
+          className="font-mono-bold text-[12px] text-amber-light"
+        >
           {trailing}
         </Text>
       ) : null}

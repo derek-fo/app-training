@@ -1,5 +1,13 @@
 import React, { useState, type ReactNode } from 'react';
-import { Animated, Platform, Pressable, Text, View } from 'react-native';
+import {
+  Animated,
+  Platform,
+  Pressable,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { ChamferBox } from '@/components/ui/ChamferBox';
 import { useReducedMotion } from '@/components/ui/FadeSlideIn';
@@ -16,6 +24,7 @@ interface ButtonProps {
   rightIcon?: ReactNode;
   disabled?: boolean;
   className?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Button({
@@ -27,6 +36,7 @@ export function Button({
   rightIcon,
   disabled = false,
   className = '',
+  style,
 }: ButtonProps) {
   const reducedMotion = useReducedMotion();
   const [scale] = useState(() => new Animated.Value(1));
@@ -82,7 +92,7 @@ export function Button({
   const splitLayout = Boolean(sublabel);
 
   return (
-    <Animated.View style={{ transform: [{ scale }] }} className={className}>
+    <Animated.View style={[style, { transform: [{ scale }] }]} className={className}>
       <Pressable
         onPress={handlePress}
         onPressIn={() => animateTo(0.98)}

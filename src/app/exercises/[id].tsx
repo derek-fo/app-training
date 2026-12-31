@@ -293,7 +293,13 @@ export default function ExerciseDetailScreen() {
                     onPress={() => setPhotoStage('start')}
                     accessibilityRole="button"
                     accessibilityState={{ selected: photoStage === 'start' }}
-                    className={`flex-1 min-w-[120px] min-h-[48px] px-2 py-1.5 items-center justify-center border active:opacity-80 ${
+                    style={{
+                      flexGrow: 1,
+                      flexShrink: 1,
+                      flexBasis: 'auto',
+                      maxWidth: '100%',
+                    }}
+                    className={`min-h-[48px] px-3 py-1.5 items-center justify-center border active:opacity-80 ${
                       photoStage === 'start'
                         ? 'bg-amber border-amber-light'
                         : 'bg-surface-elevated border-border'
@@ -312,7 +318,13 @@ export default function ExerciseDetailScreen() {
                     onPress={() => setPhotoStage('end')}
                     accessibilityRole="button"
                     accessibilityState={{ selected: photoStage === 'end' }}
-                    className={`flex-1 min-w-[120px] min-h-[48px] px-2 py-1.5 items-center justify-center border active:opacity-80 ${
+                    style={{
+                      flexGrow: 1,
+                      flexShrink: 1,
+                      flexBasis: 'auto',
+                      maxWidth: '100%',
+                    }}
+                    className={`min-h-[48px] px-3 py-1.5 items-center justify-center border active:opacity-80 ${
                       photoStage === 'end'
                         ? 'bg-amber border-amber-light'
                         : 'bg-surface-elevated border-border'

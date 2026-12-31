@@ -5,9 +5,11 @@ import {
   Pressable,
   ScrollView,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, type ButtonVariant } from '@/components/ui/Button';
 import { FramedCard } from '@/components/ui/FramedCard';
 import { COLORS } from '@/theme/tokens';
@@ -40,6 +42,9 @@ export function DialogModal({
   dismissible = true,
   onDismiss,
 }: DialogModalProps) {
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+
   useEffect(() => {
     if (!visible || !dismissible || !onDismiss || Platform.OS !== 'web') {
       return;
@@ -59,6 +64,14 @@ export function DialogModal({
     return null;
   }
 
+  const topPadding = Math.max(insets.top, 16) + 12;
+  const bottomPadding = Math.max(insets.bottom, 16) + 12;
+  const availableHeight = Math.max(240, windowHeight - topPadding - bottomPadding);
+  const maxModalHeight = Math.min(
+    availableHeight,
+    Math.round(windowHeight * 0.88),
+  );
+
   return (
     <Modal
       visible={visible}
@@ -72,8 +85,12 @@ export function DialogModal({
       }}
     >
       <View
-        className="flex-1 items-center justify-center px-4 py-6"
-        style={{ backgroundColor: 'rgba(0, 0, 0, 0.76)' }}
+        className="flex-1 items-center justify-center px-4"
+        style={{
+          backgroundColor: 'rgba(0, 0, 0, 0.76)',
+          paddingTop: topPadding,
+          paddingBottom: bottomPadding,
+        }}
       >
         {/* Backdrop press area */}
         <Pressable
@@ -93,10 +110,19 @@ export function DialogModal({
           }}
         />
 
-        <View className="w-full max-w-[440px] max-h-[85%]">
+        <View
+          className="w-full max-w-[440px]"
+          style={{ maxHeight: maxModalHeight, flexShrink: 1 }}
+        >
           <FramedCard
             title={cardTitle}
             accent
+            style={{
+              maxHeight: maxModalHeight,
+              flexShrink: 1,
+              overflow: 'hidden',
+            }}
+            bodyStyle={{ flexShrink: 1, minHeight: 0 }}
             rightSlot={
               dismissible && onDismiss ? (
                 <Pressable
@@ -112,7 +138,9 @@ export function DialogModal({
             }
           >
             <ScrollView
-              showsVerticalScrollIndicator={false}
+              style={{ flexShrink: 1, minHeight: 0 }}
+              showsVerticalScrollIndicator
+              nestedScrollEnabled
               keyboardShouldPersistTaps="handled"
             >
               <View className="gap-4">

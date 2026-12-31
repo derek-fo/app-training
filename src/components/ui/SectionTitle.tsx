@@ -33,7 +33,14 @@ export function SectionTitle({
       )}
 
       <View className="flex-row flex-wrap items-end justify-between gap-3">
-        <View className="flex-1 min-w-[140px]">
+        <View
+          style={{
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: 'auto',
+            maxWidth: '100%',
+          }}
+        >
           <Text
             className={`font-display text-text ${
               size === 'lg'

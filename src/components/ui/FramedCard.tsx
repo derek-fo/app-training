@@ -1,5 +1,10 @@
 import React, { type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import {
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { ChamferBox, Chevrons, DiagonalStripes } from '@/components/ui/ChamferBox';
 import { COLORS } from '@/theme/tokens';
 
@@ -15,6 +20,8 @@ interface FramedCardProps {
   showChevrons?: boolean;
   className?: string;
   bodyClassName?: string;
+  style?: StyleProp<ViewStyle>;
+  bodyStyle?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -31,6 +38,8 @@ export function FramedCard({
   showChevrons = false,
   className = '',
   bodyClassName = '',
+  style,
+  bodyStyle,
 }: FramedCardProps) {
   const isSolid = variant === 'amber' || variant === 'bone';
 
@@ -65,6 +74,8 @@ export function FramedCard({
       : 'text-text-secondary';
 
   const hasHeader = Boolean(title || rightLabel || rightSlot || showChevrons);
+  const hasTrailing = Boolean(rightLabel || rightSlot || showChevrons);
+  const pinRightSlot = Boolean(rightSlot) && !rightLabel && !showChevrons;
 
   return (
     <ChamferBox
@@ -72,18 +83,38 @@ export function FramedCard({
       fill={fill}
       stroke={stroke}
       strokeWidth={isSolid ? 1.4 : 1.2}
+      style={style}
       className={className}
     >
       {!isSolid && accent && (
-        <View className="h-[3px] mx-3" style={{ backgroundColor: COLORS.amber }} />
+        <View
+          className="h-[3px] mx-3 shrink-0"
+          style={{ backgroundColor: COLORS.amber }}
+        />
       )}
 
       {hasHeader && (
         <View
           style={{ borderBottomWidth: 1, borderBottomColor: headerDivider }}
-          className="flex-row flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3.5 py-2.5"
+          className={`shrink-0 flex-row items-center justify-between gap-x-2 gap-y-1 px-3.5 py-2.5 ${
+            pinRightSlot ? '' : 'flex-wrap'
+          }`}
         >
-          <View className="flex-row items-center gap-2 flex-1 min-w-[120px]">
+          <View
+            style={
+              pinRightSlot
+                ? undefined
+                : {
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: 'auto',
+                    maxWidth: '100%',
+                  }
+            }
+            className={`flex-row flex-wrap items-center gap-x-2 gap-y-1 ${
+              pinRightSlot ? 'flex-1 min-w-0' : ''
+            }`}
+          >
             <View className="shrink-0">
               <DiagonalStripes
                 color={stripeColor}
@@ -94,36 +125,51 @@ export function FramedCard({
             </View>
             {title && (
               <Text
-                className={`font-display-semi text-[11px] tracking-[1.2px] uppercase flex-1 min-w-0 ${headerTextClass}`}
+                style={{ flexShrink: 1, maxWidth: '100%' }}
+                className={`font-display-semi text-[11px] tracking-[1.2px] uppercase ${headerTextClass}`}
               >
                 {title}
               </Text>
             )}
           </View>
 
-          <View className="flex-row items-center gap-2 shrink min-w-0">
-            {rightLabel && (
-              <Text
-                className={`font-mono-bold text-[10px] tracking-[1.1px] uppercase shrink min-w-0 ${rightLabelClass}`}
-              >
-                {rightLabel}
-              </Text>
-            )}
-            {showChevrons && (
-              <View className="shrink-0">
-                <Chevrons
-                  color={isSolid ? COLORS.textOnAmber : COLORS.amber}
-                  size={9}
-                  count={3}
-                />
-              </View>
-            )}
-            {rightSlot}
-          </View>
+          {hasTrailing && (
+            <View
+              style={
+                pinRightSlot
+                  ? undefined
+                  : { flexShrink: 1, maxWidth: '100%' }
+              }
+              className={`flex-row items-center gap-2 ${
+                pinRightSlot ? 'shrink-0' : ''
+              }`}
+            >
+              {rightLabel && (
+                <Text
+                  style={{ flexShrink: 1, maxWidth: '100%' }}
+                  className={`font-mono-bold text-[10px] tracking-[1.1px] uppercase ${rightLabelClass}`}
+                >
+                  {rightLabel}
+                </Text>
+              )}
+              {showChevrons && (
+                <View className="shrink-0">
+                  <Chevrons
+                    color={isSolid ? COLORS.textOnAmber : COLORS.amber}
+                    size={9}
+                    count={3}
+                  />
+                </View>
+              )}
+              {rightSlot}
+            </View>
+          )}
         </View>
       )}
 
-      <View className={`p-4 ${bodyClassName}`}>{children}</View>
+      <View style={bodyStyle} className={`p-4 ${bodyClassName}`}>
+        {children}
+      </View>
     </ChamferBox>
   );
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Dumbbell, Home, TrendingUp, User } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +31,11 @@ function TabIcon({
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
   const bottomInset = Math.max(insets.bottom, 8);
+  const baseTabBarHeight = 66 + bottomInset;
+  const extraFontHeight =
+    fontScale > 1 ? Math.ceil((fontScale - 1) * 20) : 0;
 
   return (
     <Tabs
@@ -44,15 +48,23 @@ export default function TabsLayout() {
           backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
           borderTopWidth: 1,
-          height: 66 + bottomInset,
+          ...(Platform.OS === 'web'
+            ? {
+                height: 'auto' as unknown as number,
+                minHeight: baseTabBarHeight,
+              }
+            : {
+                height: baseTabBarHeight + extraFontHeight,
+              }),
           paddingTop: 6,
           paddingBottom: bottomInset,
         },
         tabBarItemStyle: {
           minHeight: 48,
+          minWidth: 0,
+          overflow: 'hidden',
           paddingVertical: 2,
           justifyContent: 'center',
-          alignItems: 'center',
         },
         tabBarIconStyle: {
           height: 28,
@@ -67,6 +79,7 @@ export default function TabsLayout() {
           letterSpacing: 0.8,
           textTransform: 'uppercase',
           paddingBottom: 1,
+          maxWidth: '100%',
         },
       }}
     >

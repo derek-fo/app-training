@@ -362,7 +362,13 @@ export default function ExerciseFormScreen() {
                             }}
                             accessibilityRole="button"
                             accessibilityState={{ selected: active }}
-                            className={`flex-1 min-w-[120px] min-h-[48px] px-2 py-1.5 items-center justify-center border active:opacity-80 ${
+                            style={{
+                              flexGrow: 1,
+                              flexShrink: 1,
+                              flexBasis: 'auto',
+                              maxWidth: '100%',
+                            }}
+                            className={`min-h-[48px] px-3 py-1.5 items-center justify-center border active:opacity-80 ${
                               active
                                 ? 'bg-amber border-amber-light'
                                 : errors.subgroup
